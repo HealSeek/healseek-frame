@@ -1,4 +1,10 @@
 {
+    "appUpdate": {
+        "title": "发现新版本",
+        "description": "刷新页面即可使用新版本。请先保存正在编辑的内容，以免丢失。",
+        "later": "稍后提醒",
+        "refresh": "立即刷新"
+    },
     "tabs": {
         "navigation": "打开的页面",
         "previous": "向左滚动标签",

@@ -15,6 +15,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter, onBeforeRouteLeave, useRoute } from 'vue-router'
 import { usePreferencesStore } from '@healseek/stores/preferences'
+import { useAuthStore } from '@healseek/stores/auth'
 import { useTabStore } from '@healseek/stores/tabs'
 import { APP_CONTEXT_KEY } from '../src/context'
 import AppShell from '../src/AppShell.vue'
@@ -32,7 +33,7 @@ vi.mock('@healseek/layouts', async () => {
 vi.mock('@healseek/tabs', () => ({ BasicTabBar: () => null }))
 vi.mock('@healseek/uikit-shadcnui', () => ({
     Button: () => null,
-    Dialog: () => null,
+    Dialog: (props: { open: boolean }) => props.open ? h('div', { role: 'dialog' }) : null,
     DialogContent: () => null,
     DialogDescription: () => null,
     DialogFooter: () => null,
@@ -58,6 +59,8 @@ beforeEach(() => {
 
 afterEach(() => {
     app?.unmount()
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
     app = undefined
     host.remove()
 })
@@ -104,7 +107,7 @@ async function mountShell() {
     await router.push('/page?id=A')
     await router.isReady()
     const i18n = createI18n({ legacy: false, locale: 'zh-CN', messages: { 'zh-CN': {} } })
-    app = createApp(AppShell)
+    app = createApp(AppShell, { auth: { reauthenticate: async () => {} } })
     app.use(pinia)
     app.use(router)
     app.use(i18n)
@@ -125,6 +128,51 @@ async function mountShell() {
     await settle('/page?id=A')
     return { records, leaveGuard, optionsLeaveGuard, tabs, router, navigate, settle }
 }
+
+describe('AppShell update checks', () => {
+    it('skips development builds', async () => {
+        vi.stubEnv('PROD', false)
+        const request = vi.fn()
+        vi.stubGlobal('fetch', request)
+        await mountShell()
+        expect(request).not.toHaveBeenCalled()
+    })
+
+    it('defers update notices during reauthentication and honors disabled preferences', async () => {
+        vi.stubEnv('PROD', true)
+        const request = vi.fn()
+            .mockResolvedValueOnce(new Response(null, { headers: { ETag: 'first' } }))
+            .mockResolvedValue(new Response(null, { headers: { ETag: 'second' } }))
+        vi.stubGlobal('fetch', request)
+        await mountShell()
+        const auth = useAuthStore()
+        const preferences = usePreferencesStore()
+        const dialogs = () => host.querySelectorAll('[role="dialog"]')
+        expect(request).toHaveBeenCalledOnce()
+        auth.setSession({
+            user: { id: '1', username: 'test', email: '', roles: [], permissions: [] },
+            accessToken: 'test',
+        })
+        auth.markSessionExpired()
+        document.dispatchEvent(new Event('visibilitychange'))
+        await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2))
+        await nextTick()
+        expect(dialogs()).toHaveLength(1)
+        const loginDialog = dialogs()[0]
+        auth.completeReauthentication()
+        await nextTick()
+        expect(dialogs()).toHaveLength(1)
+        expect(dialogs()[0]).not.toBe(loginDialog)
+
+        preferences.updatePreferences({ app: { enableCheckUpdates: false } })
+        await nextTick()
+        expect(dialogs()).toHaveLength(0)
+        preferences.updatePreferences({ app: { enableCheckUpdates: true, checkUpdatesInterval: 0 } })
+        await nextTick()
+        document.dispatchEvent(new Event('visibilitychange'))
+        expect(request).toHaveBeenCalledTimes(2)
+    })
+})
 
 describe('AppShell per-tab route cache', () => {
     it('preserves query siblings while closing and reopening one creates a new instance', async () => {
