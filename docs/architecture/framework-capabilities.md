@@ -11,7 +11,7 @@ import './locales'
 
 import App from './App.vue'
 import preferences from './preferences'
-import { createApp } from '@airovo/app'
+import { createApp } from '@healseek/app'
 
 const { mount } = await createApp({ root: App, preferences })
 mount('#app')
@@ -52,6 +52,15 @@ registerAppRouter({
 `header.showSearch`、`showMessages`、`showLanguage`、`showTheme`、`showSettings`、
 `showTabs`。主题设置由 AppShell 的 LayoutSettings 统一承载。
 
+`app.enableCheckUpdates` 默认 `true`，`app.checkUpdatesInterval` 默认 `1`（分钟），间隔
+小于等于 0 或开关关闭时停用检查。生产环境下，AppShell 挂载后立即向应用根路径
+（`BASE_URL`）发送 `HEAD` 请求。首次有效响应优先记录 `ETag`，缺失时记录
+`Last-Modified`。后续同一响应头发生变化时，用户可选择立即刷新或 10 分钟后再检查。
+页面隐藏时暂停，恢复可见时检查并尊重稍后提醒的期限。配置由应用提供，不写入用户偏好缓存。
+
+部署时请确保根路径支持 `HEAD`，入口 HTML 可重新验证缓存（如 `Cache-Control: no-cache`），
+且各节点对同一版本返回稳定一致的标识。首次检查前已发布的版本无法通过本次比较识别。
+
 应用语言包覆盖框架同名 key，语言状态由 preferences/i18n store 统一管理。菜单、路由
 标题和 tabs 可以使用 `titleKey`、`groupKey`。
 
@@ -77,9 +86,16 @@ tabs/KeepAlive 协作由框架完成。
 ## 认证与请求边界
 
 框架 auth store 只保存 session/token 状态：`setSession`、`setTokens`、`setUser`、
-`clearSession`、`markSessionExpired`、`clearSessionExpired`、
+`clearSession`、`synchronizeSession`、`markSessionExpired`、`clearSessionExpired`、
 `completeReauthentication`。登录、注册、刷新、用户信息、登出和重认证函数由应用的
 `src/auth/handlers.ts` 实现，并调用应用 `src/api/core/*`。
+
+`createApp()` 使用 `preferences.app.name` 隔离认证存储。每次登录或重认证调用
+`setSession()` 都会建立新的 `sessionId`；刷新调用 `setTokens()` 保留身份。
+异步刷新前先执行 `synchronizeSession()` 并记录 `sessionId` 和 refresh token，
+响应返回时再次核对它们，再调用 `setTokens(tokens, expectedSessionId)`；返回 `false`
+表示会话已失效，应丢弃结果。恢复用户信息、失败清理和异步登出也必须核对原会话，
+不能将旧请求的结果写入新登录。Demo 和脚手架的 handlers 提供了完整接入示例。
 
 框架 request 层只负责：
 

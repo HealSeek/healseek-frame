@@ -1,10 +1,10 @@
-# @airovo/forms
+# @healseek/forms
 
 `useForm` creates the form renderer and its controller in a Vue component setup:
 
 ```vue
 <script setup lang="ts">
-import { useForm } from '@airovo/forms'
+import { useForm } from '@healseek/forms'
 
 const [Form, formApi] = useForm({
   schema: [
@@ -32,11 +32,19 @@ Several `useForm`/`useAForm` calls can share one component setup, including form
 Every field value has the existing array shape: `{ name: [{ value: 'Ada' }] }`. Set `ArrayField` to change the row key and `array: true` to allow multiple rows. `initialValues` uses that same shape.
 
 Built-in `component: 'Password'` (and the lowercase `password` alias) maps to
-`@airovo/components` `PasswordInput`. It owns the `password`/`text` type toggle
+`@healseek/components` `PasswordInput`. It owns the `password`/`text` type toggle
 and forwards the schema's native attributes to the input. A schema `type` value
 is ignored by that component so callers cannot bypass the visibility state;
 use `toggleAriaLabel` to provide a localized accessible label. The same mapping
 is used for top-level fields and nested `children` fields.
+
+Built-in `ColorPicker` / `color-picker` fields select one HEX string. The
+top-level shape is `{ theme: [{ value: '#c2410c' }] }`, with `''` as the empty
+default. Nested fields store the string directly. `componentProps` forwards
+`presets`, `showAlpha`, `clearable`, `readonly` and other picker options.
+Optional/required rules validate HEX format and explicit Zod rules remain
+unchanged. Picker changes clear committed validation errors; reset and disabled
+state use the normal form controller contract.
 
 Built-in `DatePicker`/`date` and `DateTimePicker`/`datetime` fields map to
 `DatePickerField`. When no `defaultValue` is provided, their empty value is
@@ -44,7 +52,24 @@ Built-in `DatePicker`/`date` and `DateTimePicker`/`datetime` fields map to
 preserved. This applies to top-level fields, nested `children`, and rows added
 to array fields.
 
-The controller exposes `getValues`, `setValues`, `setFieldValue`, `setFieldError`, `resetForm`, `resetFields`, `validate`, `validateField`, `clearValid`, `submitForm`, `updateSchema`, `resetSchema`, `appendSchemaByField`, `removeSchemaByField`, `setProps` and `scrollToField`. `formApi.values` and `formApi.errors` are reactive refs. Custom components that emit `parse-error` are synchronized into `FormApi.errors` by the renderer, so JSON draft errors participate in FieldError, aria-invalid, validation and reset flows. `setProps({ disabled, loading, showDefaultActions, layout, wrapperClass, handleSubmit })` updates the rendered form. The default layout is horizontal to preserve the existing framework presentation; pass `layout: 'vertical'` when stacked fields are preferred.
+`DateRangePicker`/`daterange` and `DateTimeRangePicker`/`datetimerange` expose
+one range field with a `[Date, Date] | undefined` value. The datetime version
+includes time selection; `componentProps` forwards options such as `presets`,
+`minDate`, `maxDate`, `locale` and `clearable`. A top-level form value retains
+the standard row wrapper: `{ period: [{ value: [start, end] }] }`; nested
+non-array children use the tuple directly. Empty ranges default to `undefined`.
+Use `rules: 'required'` for a required range, or an explicit tuple schema such
+as `z.tuple([z.date(), z.date()])` for custom validation. Convert dates into API formats in the
+application, keeping inclusive/exclusive end-time rules out of the component.
+
+The controller exposes `getValues`, `setValues`, `setFieldValue`, `setFieldError`, `resetForm`, `resetFields`, `validate`, `validateField`, `clearValid`, `submitForm`, `updateSchema`, `resetSchema`, `appendSchemaByField`, `removeSchemaByField`, `setProps` and `scrollToField`. `formApi.values` and `formApi.errors` are reactive refs. Custom components that emit `parse-error` are synchronized into `FormApi.errors` by the renderer, so JSON draft errors participate in FieldError, aria-invalid, validation and reset flows. `setProps({ disabled, loading, showDefaultActions, layout, wrapperClass, handleSubmit })` updates the rendered form. The default layout is vertical, placing labels above inputs; pass `layout: 'horizontal'` when a specific form needs inline labels. Input, Textarea and action buttons use the public core control compositions.
+
+`formApi.isDirty` reports whether current values differ from the form baseline.
+After loading an edit record, use `resetForm(recordValues)` to establish that
+record as a pristine baseline. `markPristine()` adopts current values after a
+successful save without changing them. Both preserve false, zero and empty
+values; independent form controllers retain independent baselines. Calling
+`resetForm()` without values continues to restore the configured `initialValues`.
 
 Schema fields can use `show`, `disabled`, `defaultValue` and `componentProps` functions with `{ values, api }`. For fields whose state depends on other fields, use the Vben-inspired `dependencies` contract:
 
@@ -83,4 +108,4 @@ Validation errors appear below the corresponding field, without a form-level sum
 
 Generated control IDs are scoped to each mounted renderer with Vue `useId`; do not rely on the old `AForm-<field>` IDs in application selectors. Labels and array legends reference their own renderer's controls. `scrollToField('name[0].value')` accepts the rendered field path and searches only the controller's mounted forms. Closing a renderer unregisters its DOM while preserving controller values for reopening.
 
-Run `pnpm --filter @airovo/forms test` for controller and rendered-form tests, then typecheck the consuming app with `vue-tsc`.
+Run `pnpm --filter @healseek/forms test` for controller and rendered-form tests, then typecheck the consuming app with `vue-tsc`.

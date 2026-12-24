@@ -8,9 +8,12 @@ import {
     TruncatedText,
     DataTableBulkActions,
     DataTablePage,
+    FrameworkTabs,
+    FrameworkTabsContent,
+    FrameworkTabsList,
+    FrameworkTabsTrigger,
     DataTableRowActions,
     StaticRowActions,
-    DataTableToolbar,
     ChartCard,
     useDataTable,
     DatePicker,
@@ -46,9 +49,9 @@ import {
     type DataTableFetcher,
     type DataTableQuery,
     type DataTableQueryState,
-} from '@airovo/components'
+} from '@healseek/components'
 
-import { PermissionButton } from '@airovo/permission'
+import { PermissionButton } from '@healseek/permission'
 import {
     Badge,
     Alert,
@@ -146,12 +149,12 @@ import {
     TabsContent,
     TabsList,
     TabsTrigger,
-} from '@airovo/uikit-shadcnui'
-import { Combobox, MultiSelect, SelectBox, SearchSelect } from '@airovo/components'
-import { DataTableQueryPage, type QueryFormValues, type FormFieldSchema } from '@airovo/forms'
-import { useDrawer, useModal } from '@airovo/composables'
-import { useEventSourceSession, type EventSourceProtocolEventPayload } from '@airovo/request'
-import { ServiceHealthCard } from '@airovo/app-ui'
+} from '@healseek/uikit-shadcnui'
+import { Combobox, MultiSelect, SelectBox, SearchSelect } from '@healseek/components'
+import { DataTableQueryPage, type QueryFormValues, type FormFieldSchema } from '@healseek/forms'
+import { useDrawer, useModal } from '@healseek/composables'
+import { useEventSourceSession, type EventSourceProtocolEventPayload } from '@healseek/request'
+import { ServiceHealthCard } from '@healseek/app-ui'
 import OverlaySelectExample from './_examples/OverlaySelectExample.vue'
 import OverlayDatePickerExample from './_examples/OverlayDatePickerExample.vue'
 import { getDemoEventsUrl } from '../api/core/events'
@@ -444,6 +447,11 @@ const queryDemoFetcher: DataTableFetcher = async (query, { signal }) => {
     const updatedAt = String(query.filters?.updatedAt ?? '').trim()
     const status = String(query.filters?.status ?? '')
     const filtered = queryDemoRows.filter((row) => (!search || row.name.toLowerCase().includes(search)) && (!owner || row.owner.toLowerCase().includes(owner)) && (!updatedAt || row.updatedAt.includes(updatedAt)) && (!status || row.status === status))
+    if (query.sort) {
+      const key = query.sort.key as keyof (typeof queryDemoRows)[number]
+      const direction = query.sort.direction === "asc" ? 1 : -1
+      filtered.sort((a, b) => direction * String(a[key]).localeCompare(String(b[key])))
+    }
     const start = (query.page - 1) * query.pageSize
     return { data: filtered.slice(start, start + query.pageSize), total: filtered.length }
 }
@@ -510,6 +518,15 @@ function sseItemData(item: unknown): unknown {
         ? (item as { data?: unknown }).data
         : item
 }
+const demoSections = [
+  { value: "basic", label: "基础控件" },
+  { value: "forms", label: "表单与选择" },
+  { value: "data", label: "数据展示" },
+  { value: "feedback", label: "反馈与交互" },
+  { value: "layout", label: "页面布局" },
+  { value: "business", label: "业务扩展" },
+  { value: "media", label: "媒体与实时数据" },
+] as const;
 </script>
 
 <template>
@@ -521,11 +538,17 @@ function sseItemData(item: unknown): unknown {
         >
         <template #title>框架组件库演示</template>
         <template #description
-            >@airovo/components
+            >@healseek/components
             提供的通用后台组件；页面骨架和基础交互由框架包提供。</template
         >
-        <div class="space-y-8">
-            <section class="space-y-4">
+        <FrameworkTabs default-value="basic" class="min-w-0">
+          <FrameworkTabsList aria-label="组件分类" class="max-w-full flex-wrap !h-auto justify-start">
+            <FrameworkTabsTrigger v-for="item in demoSections" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </FrameworkTabsTrigger>
+          </FrameworkTabsList>
+          <FrameworkTabsContent v-for="section in demoSections" :key="section.value" :value="section.value" class="min-w-0 space-y-8">
+            <section v-if="section.value === 'basic'" class="space-y-4">
                 <h2 class="text-lg font-semibold">Progress primitive</h2>
                 <div class="rounded-lg border bg-card p-4"><Progress :model-value="64" aria-label="演示进度" /></div>
                 <h2 class="text-lg font-semibold">PasswordInput 密码输入</h2>
@@ -637,13 +660,13 @@ function sseItemData(item: unknown): unknown {
                 </AspectRatio>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'forms'" class="space-y-4">
                 <h2 class="text-lg font-semibold">FrameworkCalendar</h2>
                 <p class="text-sm text-muted-foreground">统一 new-api calendar surface、outside days、日期 cell 状态和 heading slot；行为由 Reka Calendar primitive 提供。</p>
                 <FrameworkCalendar class="w-fit rounded-lg border" />
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'feedback'" class="space-y-4">
                 <h2 class="text-lg font-semibold">Tooltip / Popover 框架组合</h2>
                 <p class="text-sm text-muted-foreground">复用 Reka primitive，统一 new-api surface、尺寸、箭头、focus 和 outside 行为。</p>
                 <div class="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4">
@@ -657,7 +680,7 @@ function sseItemData(item: unknown): unknown {
                 </div>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'feedback'" class="space-y-4">
                 <h2 class="text-lg font-semibold">CommandMenu 框架组合</h2>
                 <p class="text-sm text-muted-foreground">业务只提供分组和命令数据；new-api 风格 Dialog surface、搜索、快捷键和选择逻辑由框架组合提供，路由由调用方接收 select 事件。</p>
                 <div class="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4">
@@ -673,7 +696,7 @@ function sseItemData(item: unknown): unknown {
                 />
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'layout'" class="space-y-4">
                 <h2 class="text-lg font-semibold">New API 风格页面骨架</h2>
                 <SectionPage
                     class="min-h-96 rounded-lg border"
@@ -767,7 +790,7 @@ function sseItemData(item: unknown): unknown {
                 </SectionPage>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'layout'" class="space-y-4">
                 <h2 class="text-lg font-semibold">Tabs primitive</h2>
                 <Tabs default-value="overview" class="rounded-lg border bg-card p-4">
                     <TabsList>
@@ -784,7 +807,7 @@ function sseItemData(item: unknown): unknown {
                 </Tabs>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'feedback'" class="space-y-4">
                 <h2 class="text-lg font-semibold">ErrorState / LoadingState 状态组件</h2>
                 <div class="grid gap-4 lg:grid-cols-3">
                     <div data-testid="error-state-retry" class="bg-card"><ErrorState title="加载渠道失败" description="服务暂时不可用，请稍后重试。" show-retry @retry="onAdd" /></div>
@@ -868,7 +891,7 @@ function sseItemData(item: unknown): unknown {
                 </Carousel>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'business'" class="space-y-4">
                 <div>
                     <h2 class="text-lg font-semibold">app-ui 业务扩展示例</h2>
                     <p class="text-sm text-muted-foreground">
@@ -908,7 +931,7 @@ function sseItemData(item: unknown): unknown {
                 </div>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'feedback'" class="space-y-4">
                 <h2 class="text-lg font-semibold">Dialog、Modal 与日期组件</h2>
                 <div class="grid gap-4 lg:grid-cols-2">
                     <div
@@ -1058,7 +1081,7 @@ function sseItemData(item: unknown): unknown {
             <OverlaySelectExample />
             <OverlayDatePickerExample />
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'forms'" class="space-y-4">
                 <div>
                     <h2 class="text-lg font-semibold">Select 下拉选择</h2>
                     <p class="text-sm text-muted-foreground">
@@ -1132,7 +1155,7 @@ function sseItemData(item: unknown): unknown {
                 </div>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'data'" class="space-y-4">
                 <h2 class="text-lg font-semibold">StatCard 数据统计</h2>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <StatCard
@@ -1175,7 +1198,7 @@ function sseItemData(item: unknown): unknown {
                 </div>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'data'" class="space-y-4">
                 <h2 class="text-lg font-semibold">UserCard 用户卡片</h2>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <UserCard
@@ -1222,7 +1245,7 @@ function sseItemData(item: unknown): unknown {
                 </div>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'data'" class="space-y-4">
                 <h2 class="text-lg font-semibold">DataTable 框架表格</h2>
                 <p class="text-xs text-muted-foreground">点击可排序列头可打开 new-api 风格的升序、降序和隐藏列菜单。</p>
                 <DataPanel>
@@ -1239,7 +1262,7 @@ function sseItemData(item: unknown): unknown {
                 </DataPanel>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'data'" class="space-y-4">
                 <div>
                     <h2 class="text-lg font-semibold">ChartCard 图表组合</h2>
                     <p class="text-sm text-muted-foreground">图表复用 ui-kit 的 Chart.js 适配，框架负责主题 token、卡片状态和可访问标题。</p>
@@ -1253,7 +1276,7 @@ function sseItemData(item: unknown): unknown {
                 </div>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'data'" class="space-y-4">
                 <div>
                     <h2 class="text-lg font-semibold">DataTable 服务端查询演示</h2>
                     <p class="text-sm text-muted-foreground">
@@ -1264,6 +1287,21 @@ function sseItemData(item: unknown): unknown {
                     <DataTablePage
                         mobile-cards
                         enable-view-mode-toggle
+                        v-model:column-visibility="serverTableColumnVisibility"
+                        :toolbar-props="{
+                          modelValue: serverTableSearch,
+                          columnVisibilityStorageKey: 'playwright-channel-table-columns',
+                          filters: serverTableFilters,
+                          filterValues: serverTableFilterValues,
+                          loading: serverTable.loading.value,
+                          collapsibleOnMobile: true,
+                          showRefresh: true,
+                          searchPlaceholder: '搜索渠道名称或类型',
+                        }"
+                        @update:toolbar-model-value="serverTableSearch = $event; applyServerTableSearch()"
+                        @update:toolbar-filter-values="updateServerTableFilters"
+                        @toolbar-refresh="serverTable.reload"
+                        @toolbar-reset="applyServerTableSearch"
                         view-mode-storage-key="playwright-channel-table-view-mode"
                         :card-rows="serverTable.rows.value"
                         :card-columns="serverTableColumns"
@@ -1272,29 +1310,11 @@ function sseItemData(item: unknown): unknown {
                         :card-selected-keys="serverSelectedKeys"
                         @update:card-selected-keys="serverSelectedKeys = $event"
                     >
-                        <template #toolbar>
-                            <DataTableToolbar
-                                v-model="serverTableSearch"
-                                :columns="serverTableColumns"
-                                :column-visibility="serverTableColumnVisibility"
-                                column-visibility-storage-key="playwright-channel-table-columns"
-                                :filters="serverTableFilters"
-                                :filter-values="serverTableFilterValues"
-                                :loading="serverTable.loading.value"
-                                collapsible-on-mobile
-                                search-placeholder="搜索渠道名称或类型"
-                                @update:filter-values="updateServerTableFilters"
-                                @refresh="serverTable.reload"
-                                @reset="applyServerTableSearch"
-                                @update:column-visibility="serverTableColumnVisibility = $event"
-                            >
-                                <template #expandable>
-                                    <span class="text-xs text-muted-foreground">可展开筛选区：支持在移动端折叠，动作区保持可用。</span>
-                                </template>
-                                <template #actions>
-                                    <Button size="sm" variant="outline" @click="simulateServerTableError">模拟错误</Button>
-                                </template>
-                            </DataTableToolbar>
+                        <template #toolbar-expandable>
+                            <span class="text-xs text-muted-foreground">可展开筛选区：支持在移动端折叠，动作区保持可用。</span>
+                        </template>
+                        <template #toolbar-actions>
+                            <Button size="sm" variant="outline" @click="simulateServerTableError">模拟错误</Button>
                         </template>
                         <template #table>
                             <DataTable
@@ -1350,7 +1370,7 @@ function sseItemData(item: unknown): unknown {
                 </DataPanel>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'data'" class="space-y-4">
                 <div>
                     <h2 class="text-lg font-semibold">DataTableQueryPage 查询表单联动</h2>
                     <p class="text-sm text-muted-foreground">查询表单保留 draft，点击搜索后才将规范化条件交给 useDataTable；工具栏沿用 new-api 的搜索、单选 FacetedFilter、刷新和列配置。</p>
@@ -1376,9 +1396,7 @@ function sseItemData(item: unknown): unknown {
                             <Button size="sm" variant="outline" @click="queryDemoResult = '执行了自定义 toolbar action'">自定义动作</Button>
                         </template>
                         <template #actionbar="{ table }">
-                            <DataTableBulkActions :selected-count="0" entity-name="记录">
-                                <template #actions><span class="text-xs text-muted-foreground">{{ queryDemoResult }} · {{ table.total.value }} 条结果</span></template>
-                            </DataTableBulkActions>
+                            <span class="text-xs text-muted-foreground" role="status">{{ queryDemoResult }} · {{ table.total.value }} 条结果</span>
                         </template>
                         <template #table="tableState">
                             <DataTable
@@ -1390,7 +1408,7 @@ function sseItemData(item: unknown): unknown {
                                 :selected-keys="tableState.selectedKeys"
                                 :selection-scope="tableState.selectionScope"
                                 selectable
-                                pagination
+                                :pagination="tableState.pagination"
                                 manual-sort
                                 :sort="tableState.sort"
                                 :page="tableState.page"
@@ -1409,7 +1427,7 @@ function sseItemData(item: unknown): unknown {
                 </DataPanel>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'data'" class="space-y-4">
                 <h2 class="text-lg font-semibold">StatusBadge 状态徽章</h2>
                 <div class="flex flex-wrap gap-2">
                     <StatusBadge status="success" />
@@ -1439,7 +1457,7 @@ function sseItemData(item: unknown): unknown {
                 </div>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'media'" class="space-y-4">
                 <div>
                     <h2 class="text-lg font-semibold">SSE 实时日志</h2>
                     <p class="text-sm text-muted-foreground">
@@ -1467,7 +1485,7 @@ function sseItemData(item: unknown): unknown {
                 </DataPanel>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'feedback'" class="space-y-4">
                 <h2 class="text-lg font-semibold">EmptyState 空状态</h2>
                 <div class="grid gap-4 lg:grid-cols-2">
                     <div data-testid="empty-state-default" class="bg-card">
@@ -1494,7 +1512,7 @@ function sseItemData(item: unknown): unknown {
                 </div>
             </section>
 
-            <section class="space-y-4">
+            <section v-if="section.value === 'feedback'" class="space-y-4">
                 <h2 class="text-lg font-semibold">ResultPage 结果页</h2>
                 <div class="grid gap-4 lg:grid-cols-2">
                     <Button variant="outline" @click="showResult = !showResult">
@@ -1512,6 +1530,7 @@ function sseItemData(item: unknown): unknown {
                     />
                 </div>
             </section>
-        </div>
+            </FrameworkTabsContent>
+        </FrameworkTabs>
     </PageContainer>
 </template>
