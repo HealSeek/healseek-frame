@@ -85,6 +85,15 @@ describe("DataTablePagination", () => {
     expect(wrapper.emitted("update:page")?.at(-1)).toEqual([2]);
   });
 
+  it("formats totals in the application locale", () => {
+    const i18n = createI18n({ legacy: false, locale: "de-DE" });
+    const wrapper = mount(DataTablePagination, {
+      props: { page: 1, pageSize: 10, total: 1234567 },
+      global: { plugins: [i18n], stubs: selectStubs },
+    });
+    expect(wrapper.text()).toContain("1.234.567");
+  });
+
   it("keeps the new-api four-page window and locale-formats totals", async () => {
     const wrapper = mount(DataTablePagination, {
       props: { page: 1, pageSize: 10, total: 1000 },

@@ -67,7 +67,7 @@ function onPageSizeCloseAutoFocus(event: Event): void {
   if (owner?.active.value === false) event.preventDefault();
 }
 
-const { t, te } = useI18n({ useScope: "global" });
+const { t, te, locale } = useI18n({ useScope: "global" });
 function copy(key: string, fallback: string): string {
   return te(key) ? t(key) : fallback;
 }
@@ -91,7 +91,7 @@ const totalPages = computed(() =>
     Math.ceil(Math.max(0, props.total) / Math.max(props.pageSize, 1)),
   ),
 );
-const formattedTotal = computed(() => props.total.toLocaleString());
+const formattedTotal = computed(() => props.total.toLocaleString(locale.value));
 const pageItems = computed<Array<number | "ellipsis">>(() => {
   // Keep the compact four-page window used by new-api.  Showing every page
   // up to seven makes the footer jump in width at the breakpoint where the
@@ -185,6 +185,7 @@ function setPageSize(value: number): void {
           @update:model-value="(value) => value && setPageSize(Number(value))"
         >
           <SelectTrigger
+            :aria-label="rowsPerPageText"
             :class="[
               NEW_API_SELECT_TRIGGER_CLASS,
               'text-foreground h-8 w-[64px] font-medium tabular-nums sm:w-[70px]',
