@@ -150,6 +150,18 @@ function mergeToolbarFilters(
   return next;
 }
 
+// Only replace the form's filters. Search and facets belong to the toolbar.
+const queryTable = {
+  setFilters(values: QueryFormValues) {
+    const next = { ...values };
+    const current = props.table.filters.value;
+    for (const key of [props.searchKey, ...props.filters.map(filter => filter.key)]) {
+      if (hasValue(current[key])) next[key] = current[key];
+    }
+    return props.table.setFilters(next);
+  },
+};
+
 function updateSearch(value: string): void {
   searchValue.value = value;
   const next = { ...props.table.filters.value };
@@ -311,7 +323,7 @@ watch(
           ref="queryForm"
           :schema="props.querySchema"
           :initial-values="props.queryInitialValues"
-          :table="props.table"
+          :table="queryTable"
           :normalize-values="props.queryNormalizeValues"
           :submit-on-change="props.submitOnChange"
           :change-debounce-ms="props.changeDebounceMs"
@@ -323,7 +335,7 @@ watch(
           @invalid="(errors) => emit('query-invalid', errors)"
         >
           <template #title><slot name="query-title" /></template>
-          <template #actions="slotProps"
+          <template v-if="$slots['query-actions']" #actions="slotProps"
             ><slot name="query-actions" v-bind="slotProps"
           /></template>
         </DataTableQueryForm>

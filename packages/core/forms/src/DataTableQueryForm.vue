@@ -170,7 +170,7 @@ function handleFormSubmitFail(errors: Record<string, string>): void {
           </div>
         </template>
         <template
-          v-for="field in props.schema"
+          v-for="field in props.schema.filter(item => $slots['form-' + item.fieldName])"
           #[`form-${field.fieldName}`]="slotProps"
         >
           <slot :name="`form-${field.fieldName}`" v-bind="slotProps" />

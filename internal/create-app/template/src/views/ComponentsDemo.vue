@@ -447,6 +447,11 @@ const queryDemoFetcher: DataTableFetcher = async (query, { signal }) => {
     const updatedAt = String(query.filters?.updatedAt ?? '').trim()
     const status = String(query.filters?.status ?? '')
     const filtered = queryDemoRows.filter((row) => (!search || row.name.toLowerCase().includes(search)) && (!owner || row.owner.toLowerCase().includes(owner)) && (!updatedAt || row.updatedAt.includes(updatedAt)) && (!status || row.status === status))
+    if (query.sort) {
+      const key = query.sort.key as keyof (typeof queryDemoRows)[number]
+      const direction = query.sort.direction === "asc" ? 1 : -1
+      filtered.sort((a, b) => direction * String(a[key]).localeCompare(String(b[key])))
+    }
     const start = (query.page - 1) * query.pageSize
     return { data: filtered.slice(start, start + query.pageSize), total: filtered.length }
 }
@@ -1391,9 +1396,7 @@ const demoSections = [
                             <Button size="sm" variant="outline" @click="queryDemoResult = '执行了自定义 toolbar action'">自定义动作</Button>
                         </template>
                         <template #actionbar="{ table }">
-                            <DataTableBulkActions :selected-count="0" entity-name="记录">
-                                <template #actions><span class="text-xs text-muted-foreground">{{ queryDemoResult }} · {{ table.total.value }} 条结果</span></template>
-                            </DataTableBulkActions>
+                            <span class="text-xs text-muted-foreground" role="status">{{ queryDemoResult }} · {{ table.total.value }} 条结果</span>
                         </template>
                         <template #table="tableState">
                             <DataTable
