@@ -17,6 +17,8 @@ export const frameworkDefaultPreferences: Preferences = {
         title: 'Framework',
         homePath: '/dashboard',
         menusMod: 'frontend',
+        enableCheckUpdates: true,
+        checkUpdatesInterval: 1,
     },
     auth: {
         enabled: true,

@@ -1,4 +1,10 @@
 {
+    "appUpdate": {
+        "title": "Update available",
+        "description": "Refresh the page to use the latest version. Save your changes first to avoid losing them.",
+        "later": "Remind me later",
+        "refresh": "Refresh now"
+    },
     "tabs": {
         "navigation": "Open pages",
         "previous": "Scroll tabs left",

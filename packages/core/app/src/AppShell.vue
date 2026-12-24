@@ -19,6 +19,7 @@ import {
     Input,
 } from '@healseek/uikit-shadcnui'
 import { useAppContext } from './context'
+import AppUpdateDialog from './AppUpdateDialog.vue'
 import { useTabViewCache } from './useTabViewCache'
 import type { AppShellAuthHandlers } from './AppShell.types'
 import type { SidebarView } from '@healseek/layouts'
@@ -56,6 +57,15 @@ const showSessionExpiredModal = computed(() => Boolean(
     && preferences.preferences.auth?.loginExpiredMode !== 'page'
     && authStore.sessionExpired
     && route.path !== '/login',
+))
+const updateInterval = computed(() => {
+    const { enableCheckUpdates, checkUpdatesInterval } = preferences.preferences.app
+    if (!import.meta.env.PROD || !enableCheckUpdates || !checkUpdatesInterval) return 0
+    return Number.isFinite(checkUpdatesInterval) && checkUpdatesInterval > 0 ? checkUpdatesInterval : 0
+})
+// 登录期间只暂缓展示，保留页面最初加载时建立的版本基准。
+const canShowUpdate = computed(() => route.path !== '/login' && (
+    preferences.preferences.auth?.enabled === false || (authStore.isLoggedIn && !authStore.sessionExpired)
 ))
 const reauthForm = ref({ username: '', password: '' })
 const reauthLoading = ref(false)
@@ -144,6 +154,12 @@ async function logout() {
         </Transition>
     </RouterView>
 
+    <AppUpdateDialog
+        v-if="updateInterval"
+        :key="updateInterval"
+        :interval-minutes="updateInterval"
+        :can-show="canShowUpdate"
+    />
     <Dialog :open="showSessionExpiredModal">
         <DialogContent :show-close-button="false" @pointer-down-outside="preventDialogDismiss" @escape-key-down="preventDialogDismiss">
             <DialogHeader>
