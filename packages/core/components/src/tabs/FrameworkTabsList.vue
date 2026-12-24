@@ -2,24 +2,29 @@
 import type { HTMLAttributes } from 'vue'
 import type { TabsListProps } from 'reka-ui'
 import { reactiveOmit } from '@vueuse/core'
-import { TabsList } from '@airovo/uikit-shadcnui'
-import { cn } from '@airovo/uikit-shadcnui'
+import { TabsList } from 'reka-ui'
+import { cn } from '@healseek/uikit-shadcnui'
 
-interface Props extends TabsListProps {
+type TabsVariant = 'default' | 'line'
+
+const props = withDefaults(defineProps<TabsListProps & {
     class?: HTMLAttributes['class']
-    variant?: 'default' | 'line'
-}
-
-const props = withDefaults(defineProps<Props>(), { variant: 'default' })
+    variant?: TabsVariant
+}>(), {
+    variant: 'default',
+})
 const forwarded = reactiveOmit(props, 'class', 'variant')
-const baseClass = 'group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none'
 </script>
 
 <template>
     <TabsList
-        v-bind="forwarded"
+        data-slot="tabs-list"
         :data-variant="props.variant"
-        :class="cn(baseClass, props.variant === 'line' ? 'gap-1 bg-transparent' : 'bg-muted', props.class)"
+        v-bind="forwarded"
+        :class="cn(
+            'group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-8 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=default]:bg-muted data-[variant=line]:gap-1 data-[variant=line]:rounded-none data-[variant=line]:bg-transparent',
+            props.class,
+        )"
     >
         <slot />
     </TabsList>

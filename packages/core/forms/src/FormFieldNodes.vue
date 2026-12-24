@@ -7,19 +7,18 @@ import {
     FieldLabel,
     FieldLegend,
     FieldSet,
-    Input,
-    Textarea,
-    Button,
-} from '@airovo/uikit-shadcnui'
-import { DatePickerField, PasswordInput, SelectBox } from '@airovo/components'
-import { Field as VeeField, FieldArray as VeeFieldArray } from 'vee-validate'
+} from '@healseek/uikit-shadcnui'
+import { ApiMultiSelect, Button, ColorPicker, ImageUpload, Input, Textarea, DatePickerField, DateRangePicker, DateTimeRangePicker, MultiSelect, PasswordInput, SelectBox, TagInput } from '@healseek/components'
+import { Field as VeeField, FieldArray as VeeFieldArray, type FieldBindingObject } from 'vee-validate'
 import { watchEffect } from 'vue'
 
 import type { FormFieldSchema } from './types'
 import { isRequiredRule, parseRules } from './rules'
 import FormRequiredMark from './FormRequiredMark.vue'
 import { useFieldId } from './form-dom'
-import { resolveFieldDefault } from './form-defaults'
+import { isMultiSelectFieldComponent, resolveFieldDefault } from './form-defaults'
+import { updateFormFieldValue } from './form-field-update'
+import { isFormSectionStart } from './form-sections'
 
 const fieldId = useFieldId()
 
@@ -33,6 +32,8 @@ const props = defineProps<{
 }>()
 
 const componentMap: Record<string, any> = {
+    ImageUpload,
+    'image-upload': ImageUpload,
     input: Input,
     Input,
     textarea: Textarea,
@@ -45,10 +46,22 @@ const componentMap: Record<string, any> = {
     Email: Input,
     select: SelectBox,
     Select: SelectBox,
+    TagInput,
+    'tag-input': TagInput,
+    ColorPicker,
+    'color-picker': ColorPicker,
+    MultiSelect,
+    'multi-select': MultiSelect,
+    ApiMultiSelect,
+    'api-multi-select': ApiMultiSelect,
     date: DatePickerField,
     DatePicker: DatePickerField,
     datetime: DatePickerField,
     DateTimePicker: DatePickerField,
+    daterange: DateRangePicker,
+    DateRangePicker,
+    datetimerange: DateTimeRangePicker,
+    DateTimeRangePicker,
 }
 
 const TEXT_INPUT_COMPONENTS = new Set([
@@ -57,6 +70,7 @@ const TEXT_INPUT_COMPONENTS = new Set([
     'password', 'Password',
     'number', 'Number',
     'email', 'Email',
+    'TagInput', 'tag-input',
 ])
 
 const INPUT_TYPES: Record<string, string | undefined> = {
@@ -126,6 +140,7 @@ function fieldPath(item: FormFieldSchema): string {
 }
 
 function isTextInput(component: FormFieldSchema['component']): boolean {
+    if (isMultiSelectFieldComponent(component)) return false
     return typeof component !== 'string' || TEXT_INPUT_COMPONENTS.has(component)
 }
 
@@ -230,8 +245,8 @@ function fieldRules(item: FormFieldSchema): FormFieldSchema['rules'] {
     return rules ?? 'required'
 }
 
-function handleInput(item: FormFieldSchema, onInput: (value: unknown) => void, value: unknown): void {
-    onInput(value)
+function handleInput(item: FormFieldSchema, field: Pick<FieldBindingObject, 'onInput' | 'onChange'>, value: unknown): void {
+    updateFormFieldValue(item.component, field, value, item.validateOnModelUpdate)
     const callback = item.dependencies?.onChange
     if (!callback) return
     void callback(value, {
@@ -257,14 +272,20 @@ watchEffect(() => {
                 ? item.array
                     ? [createRow(item)]
                     : createRow(item)
-                : resolve(item.defaultValue, ''),
+                : resolveFieldDefault(item, { values, api: props.api }),
         )
     }
 }, { flush: 'post' })
 </script>
 
 <template>
-    <template v-for="item in props.schema" :key="fieldPath(item)">
+    <template v-for="(item, itemIndex) in props.schema" :key="fieldPath(item)">
+        <div
+            v-if="isFormSectionStart(props.schema, itemIndex, isRendered)"
+            class="col-span-full border-b border-border/70 pb-2 pt-1"
+        >
+            <p class="text-sm font-semibold tracking-tight">{{ item.section }}</p>
+        </div>
         <VeeFieldArray
             v-if="item.array && isRendered(item)"
             v-slot="{ fields, push, remove }"
@@ -288,17 +309,14 @@ watchEffect(() => {
                         v-else
                         v-slot="{ field, errors, handleBlur }"
                         :name="`${fieldPath(item)}[${index}].${getArrayField(item)}`"
-                        :rules="(parseRules(fieldRules(item)) as any)"
+                        :rules="(parseRules(fieldRules(item), item.component) as any)"
                     >
                         <Field
                             :orientation="props.api.props.layout === 'horizontal' ? 'horizontal' : 'vertical'"
-                            class="min-w-0 flex-1"
+                            :class="['min-w-0 flex-1', item.fieldClass]"
                             :data-invalid="!!getError(`${fieldPath(item)}[${index}].${getArrayField(item)}`, item) || !!errors.length"
                         >
                             <FieldContent>
-                                <FieldDescription v-if="item.description && index === 0">
-                                    {{ item.description }}
-                                </FieldDescription>
                                 <component
                                     :is="getComponent(item.component)"
                                     :id="fieldId(`${fieldPath(item)}[${index}].${getArrayField(item)}`)"
@@ -310,9 +328,12 @@ watchEffect(() => {
                                     :aria-labelledby="`${fieldId(fieldPath(item))}-label`"
                                     :aria-required="isRequired(item) || undefined"
                                     @parse-error="(message: string) => handleParseError(item, message)"
-                                    @update:model-value="handleInput(item, field.onInput, $event)"
+                                    @update:model-value="handleInput(item, field, $event)"
                                     @blur="handleBlur"
                                 />
+                                <FieldDescription v-if="item.description && index === 0">
+                                    {{ item.description }}
+                                </FieldDescription>
                                 <FieldError
                                     v-if="getError(`${fieldPath(item)}[${index}].${getArrayField(item)}`, item) || errors.length"
                                     :errors="[getError(`${fieldPath(item)}[${index}].${getArrayField(item)}`, item) ?? errors[0]]"
@@ -363,10 +384,11 @@ watchEffect(() => {
             v-else-if="isRendered(item)"
             v-slot="{ field, errors, handleBlur }"
             :name="fieldPath(item)"
-            :rules="(parseRules(fieldRules(item)) as any)"
+            :rules="(parseRules(fieldRules(item), item.component) as any)"
         >
             <Field
                 :orientation="props.api.props.layout === 'horizontal' ? 'horizontal' : 'vertical'"
+                :class="item.fieldClass"
                 :data-invalid="!!getError(fieldPath(item), item) || !!errors.length"
             >
                 <FieldContent>
@@ -374,9 +396,6 @@ watchEffect(() => {
                         {{ item.label || item.fieldName }}
                         <FormRequiredMark :required="isRequired(item)" />
                     </FieldLabel>
-                    <FieldDescription v-if="item.description">
-                        {{ item.description }}
-                    </FieldDescription>
                     <component
                         :is="getComponent(item.component)"
                         :id="fieldId(fieldPath(item))"
@@ -387,9 +406,12 @@ watchEffect(() => {
                         :aria-invalid="!!getError(fieldPath(item), item) || !!errors.length"
                         :aria-required="isRequired(item) || undefined"
                         @parse-error="(message: string) => handleParseError(item, message)"
-                        @update:model-value="handleInput(item, field.onInput, $event)"
+                        @update:model-value="handleInput(item, field, $event)"
                         @blur="handleBlur"
                     />
+                    <FieldDescription v-if="item.description">
+                        {{ item.description }}
+                    </FieldDescription>
                     <FieldError
                         v-if="getError(fieldPath(item), item) || errors.length"
                         :errors="[getError(fieldPath(item), item) ?? errors[0]]"

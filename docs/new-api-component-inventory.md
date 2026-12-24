@@ -1,4 +1,4 @@
-# new-api → airovo-frame 组件盘点
+# new-api → HealSeek Frame 组件盘点
 
 - 参考仓库：`QuantumNous/new-api`
 - 参考 revision：`a0bf6a8a412764bc296a8e27cf8c4aaa3f3f0ed9`
@@ -8,9 +8,9 @@
 
 ## 第一批重点盘点
 
-| new-api 源文件 | 组件名称 | airovo 落点 | 当前状态 | 缺口 | 优先级 | 验证方式 |
+| new-api 源文件 | 组件名称 | HealSeek Frame 落点 | 当前状态 | 缺口 | 优先级 | 验证方式 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `web/src/components/data-table/**`、`toolbar/view-mode-toggle.tsx`、`layout/card-grid.tsx`、`layout/mobile-card-list.tsx`、`layout/card-row-content.tsx`、`layout/card-cell-utils.ts` | DataTable core/layout/toolbar/hooks/view mode/card grid/mobile list | `packages/core/components/src/data-table` | 已存在但行为不完整 | 已补 ViewModeToggle、DataTableCardGrid、DataTableMobileCardList、DataTablePage 自动 mobile list fallback、共享 rows/columns/loading/error/selection/pagination/sort 契约、DataTableEmpty、new-api 键盘列宽分隔柄和 channels 风格 bordered table surface；仍需静态表格族、服务端 querySync 与完整跨浏览器矩阵 | P0 | 单测、demo、桌面/移动浏览器矩阵 |
+| `web/src/components/data-table/**`、`toolbar/view-mode-toggle.tsx`、`layout/card-grid.tsx`、`layout/mobile-card-list.tsx`、`layout/card-row-content.tsx`、`layout/card-cell-utils.ts` | DataTable core/layout/toolbar/hooks/view mode/card grid/mobile list | `packages/core/components/src/data-table` | 已存在但行为不完整 | 已补 ViewModeToggle、DataTableCardGrid、DataTableMobileCardList、DataTablePage 自动 mobile list fallback、共享 rows/columns/loading/error/selection/pagination/sort 契约、DataTableEmpty、new-api 键盘列宽分隔柄和 channels 风格 bordered table surface、框架 Select 分页页容量与 SectionPage footer 固定分页；仍需静态表格族、服务端 querySync 与完整跨浏览器矩阵 | P0 | 单测、demo、桌面/移动浏览器矩阵 |
 | `web/src/components/json-editor.tsx` | JsonEditor / JsonField | `packages/core/components/src/json-field/JsonField.vue` | 已存在但行为不完整 | 已对齐 new-api 可视化 `space-y-2`、标题/空态/行操作密度、模板 placeholder、对象/数组编辑、模板回填、number 非法值拒绝和 parse-error 保留；仍需更复杂类型推断和完整表单矩阵 | P0 | 单测、表单 demo、键盘/错误/回填浏览器验证 |
 | `web/src/components/json-code-editor.tsx` | JsonCodeEditor | `packages/core/components/src/json-field/JsonCodeEditor.vue` | 已存在但行为不完整 | 已对齐 new-api toolbar/surface/disabled token、模板 placeholder、root/textarea form marker，并保留行号层滚动同步、格式化、光标/草稿、剪贴板和错误提示；仍需大文本与跨浏览器矩阵 | P0 | 单测、demo、键盘/剪贴板/非法 JSON 浏览器验证 |
 | `web/src/components/layout/components/section-page-layout.tsx` | SectionPageLayout | `packages/core/components/src/section-page/SectionPage.vue` | 已存在但行为不完整 | 已补 sticky title、可选 tabs slot、独立内容滚动层和 footer portal；仍需完整主题/移动键盘矩阵 | P0 | layout 单测、SectionPage 浏览器矩阵 |
@@ -19,6 +19,7 @@
 | `web/src/components/date-picker.tsx` | DatePicker | `packages/core/components/src/date-picker/DatePicker.vue` | 已存在但行为不完整 | 已补 new-api 默认边界、locale alias/fallback、outside-days、popover trigger ARIA state 和键盘回归；仍需完整 range/disabled 边界、移动密度和 Firefox/Safari 矩阵 | P1 | 单测、demo、Chrome/Edge 键盘与主题验证 |
 | `web/src/components/datetime-picker.tsx` | DateTimePicker | `packages/core/components/src/date-picker/DateTimePicker.vue` | 已存在但行为不完整 | 已补秒级输入、清除、日期时间合并、非法时间草稿保留、aria-invalid 和受控越界日期保护；仍需移动布局和完整键盘矩阵 | P1 | 单测、表单 demo、键盘/移动浏览器验证 |
 | `web/src/components/password-input.tsx` | PasswordInput | `packages/core/components/src/password-input/PasswordInput.vue`，`packages/core/forms/src/FormField{Render,Nodes}.vue` | 只有 primitive，缺少框架组合 | 已补 new-api 密码/文本切换、Eye/EyeOff、disabled、aria-label、原生属性转发和 `Password` schema 映射；仍需真实认证页面和跨浏览器矩阵 | P1 | 组件/表单单测、demo/template、light/dark、桌面/移动键盘浏览器验证 |
+| `web/src/components/tag-input.tsx` | TagInput | `packages/core/components/src/tag-input`，forms 内置 `TagInput` / `tag-input` | 已存在但行为不完整 | 已补受控 string[]、Enter/逗号/blur 提交、空白/去重、删除/退格、中文输入法保护、disabled/readOnly、原生属性和提交式校验；视觉依据及浏览器验证范围见 `docs/tag-input.md` | P1 | 组件/表单单测、公开 demo、light/dark、桌面/移动键盘浏览器验证 |
 | `web/src/components/status-badge.tsx` | StatusBadge | `packages/core/components/src/status-badge` | 已存在但行为不完整 | 已补颜色映射、dot/pulse、copyable、text/underline 类型、dark token、copyable focus-visible ring 和 Vue 类型上下文；仍需真实 Firefox/Safari 与复杂嵌套 overlay 矩阵 | P1 | 单测、demo、light/dark/键盘浏览器验证 |
 | `web/src/components/empty-state.tsx` | EmptyState | `packages/core/components/src/empty-state/EmptyState.vue` | 已存在但行为不完整 | 已对齐默认图标/标题、300px 高度、w-full/gap-4/rounded-xl/border-dashed/p-6 surface、紧凑标题、action 内容间距和 bordered 语义；仍需无障碍、主题和移动密度矩阵 | P1 | 单测、demo、light/dark/desktop/mobile 浏览器验证 |
 | `web/src/components/error-state.tsx` | ErrorState | `packages/core/components/src/empty-state/ErrorState.vue` | 已存在但行为不完整 | 已对齐 retry/action 可选语义、alert/live 区域、new-api surface/标题/图标/action 密度和错误视觉；仍需读屏与主题矩阵 | P1 | 单测、错误状态 demo、键盘/读屏/主题浏览器检查 |
@@ -45,7 +46,7 @@ Issue #459 已补齐 DataPanel 自身的 `loading`/`empty`/`error` 状态契约�
 demo/template 和 API 文档；DataTableEmpty、DataTableCardGrid 与 ChartCard 继续
 作为独立后续 Issue。
 
-| new-api 源文件 | 组件名称 | airovo 落点 | 当前状态 | 缺口 | 优先级 | 验证方式 |
+| new-api 源文件 | 组件名称 | HealSeek Frame 落点 | 当前状态 | 缺口 | 优先级 | 验证方式 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `web/src/components/truncated-text.tsx` | TruncatedText | `packages/core/components/src/data-table/TruncatedText.vue` | 已存在但行为不完整 | 已保留长文本抽取、tooltip、键盘焦点和空值语义；富内容 tooltip slot 与完整 DataTable 组合矩阵仍需持续对照 | P1 | 单测、DataTable demo、键盘/hover 验证 |
 | `web/src/components/data-table/core/truncated-cell.tsx` | TruncatedCell | `packages/core/components/src/data-table/TruncatedCell.vue` | 已存在但行为不完整 | 已增加 Vue `#tooltip` 富内容 slot，并保留 badge/VNode 文本抽取、列宽和 tooltip 内容；跨浏览器矩阵仍需持续对照 | P1 | 单测、DataTable 浏览器验证 |
@@ -87,11 +88,11 @@ demo/template 和 API 文档；DataTableEmpty、DataTableCardGrid 与 ChartCard 
 | 命令 | 结果 |
 | --- | --- |
 | `pnpm lint` | 通过；全仓 22 个 lint task 完成 |
-| `pnpm --filter @airovo/components test` | 通过；60 个测试文件、177 个测试 |
-| `pnpm --filter @airovo/forms test` | 通过；5 个测试文件、55 个测试 |
-| `pnpm --filter @airovo/layouts test` | 通过；6 个测试文件、15 个测试 |
-| `pnpm --filter @airovo/router test` | 通过；2 个测试文件、21 个测试 |
-| `pnpm --filter @airovo/stores test` | 通过；3 个测试文件、13 个测试 |
+| `pnpm --filter @healseek/components test` | 通过；60 个测试文件、177 个测试 |
+| `pnpm --filter @healseek/forms test` | 通过；5 个测试文件、55 个测试 |
+| `pnpm --filter @healseek/layouts test` | 通过；6 个测试文件、15 个测试 |
+| `pnpm --filter @healseek/router test` | 通过；2 个测试文件、21 个测试 |
+| `pnpm --filter @healseek/stores test` | 通过；3 个测试文件、13 个测试 |
 | `pnpm --filter playwright build` | 通过；保留既有 `@theme`、Rolldown annotation、chunk size 警告 |
 | `pnpm build` | 通过；playwright、mock-api、airhaven 本地构建均完成，未提交 airhaven 产物 |
 
@@ -137,8 +138,8 @@ DataTableViewModeToggle with table/card persistence.
 | Command | Result |
 | --- | --- |
 | `pnpm lint` | Passed; all 22 workspace lint tasks |
-| `pnpm --filter @airovo/components test` | Passed; 66 test files, 192 tests |
-| `pnpm --filter @airovo/layouts test` | Passed; 6 test files, 15 tests |
+| `pnpm --filter @healseek/components test` | Passed; 66 test files, 192 tests |
+| `pnpm --filter @healseek/layouts test` | Passed; 6 test files, 15 tests |
 | `pnpm --filter playwright exec vue-tsc --noEmit` | Passed |
 | `pnpm build` | Passed; existing LightningCSS `@theme`, Rolldown annotation, and chunk-size warnings remain |
 

@@ -25,9 +25,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
     useSidebar,
-} from '@airovo/uikit-shadcnui'
+} from '@healseek/uikit-shadcnui'
 
-import { Icon } from '@airovo/shared/icons'
+import { Icon } from '@healseek/shared/icons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -194,7 +194,8 @@ function handleMenuClick(event: MouseEvent, item: SidebarMenuItemType): void {
                 </SidebarMenuItem>
             </SidebarMenu>
         </SidebarHeader>
-        <SidebarContent class="py-2">
+        <!-- The primitive hides overflow in icon mode; long menus must still scroll. -->
+        <SidebarContent class="py-2 group-data-[collapsible=icon]:overflow-y-auto">
             <Transition name="sidebar-view" mode="out-in" :css="true">
                 <div :key="sidebarViewKey" data-sidebar-view class="flex min-h-0 flex-col">
                     <SidebarGroup v-for="group in groupedMenus" :key="group.titleKey ?? group.title" class="px-2 py-1">
@@ -252,11 +253,12 @@ function handleMenuClick(event: MouseEvent, item: SidebarMenuItemType): void {
                                         <Badge v-if="item.badge !== undefined && item.badge !== ''" class="ml-auto shrink-0 px-1 py-0 text-xs">{{ item.badge }}</Badge>
                                         <Icon
                                             icon="lucide:chevron-right"
-                                            class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                                            data-sidebar-disclosure
+                                            class="ml-auto size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none"
                                         />
                                     </SidebarMenuButton>
                                 </CollapsibleTrigger>
-                                <CollapsibleContent>
+                                <CollapsibleContent class="app-sidebar-submenu">
                                     <SidebarMenuSub>
                                         <SidebarMenuSubItem
                                             v-for="subItem in item.children"
@@ -308,7 +310,8 @@ function handleMenuClick(event: MouseEvent, item: SidebarMenuItemType): void {
                                         <Badge v-if="item.badge !== undefined && item.badge !== ''" class="shrink-0 px-1 py-0 text-xs group-data-[collapsible=icon]:hidden">{{ item.badge }}</Badge>
                                         <Icon
                                             icon="lucide:chevron-right"
-                                            class="ml-auto transition-transform duration-200 group-data-[state=open]/dropdown-trigger:rotate-90"
+                                            data-sidebar-disclosure
+                                            class="ml-auto size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none group-data-[collapsible=icon]:hidden"
                                         />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>

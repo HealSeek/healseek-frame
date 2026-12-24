@@ -1,10 +1,10 @@
 {
-    "name": "@airovo/layouts",
+    "name": "@healseek/layouts",
     "version": "0.0.0",
     "exports": {
         ".": "./src/index.ts",
         "./basic": "./src/basic/layout.vue",
-        "./style.css": "./src/basic/theme.css",
+        "./style.css": "./src/basic/style.css",
         "./i18n": "./src/i18n.ts",
         "./locales/zh-CN": "./src/locales/zh-CN.json",
         "./locales/en-US": "./src/locales/en-US.json"
@@ -15,10 +15,11 @@
         "test": "vitest run --config vitest.config.ts"
     },
     "dependencies": {
-        "@airovo/router": "workspace:*",
-        "@airovo/shared": "workspace:*",
-        "@airovo/stores": "workspace:*",
-        "@airovo/uikit-shadcnui": "workspace:*",
+        "@healseek/components": "workspace:*",
+        "@healseek/router": "workspace:*",
+        "@healseek/shared": "workspace:*",
+        "@healseek/stores": "workspace:*",
+        "@healseek/uikit-shadcnui": "workspace:*",
         "nprogress": "catalog:",
         "vue": "catalog:",
         "vue-i18n": "catalog:",
@@ -27,6 +28,8 @@
     "devDependencies": {
         "@types/nprogress": "catalog:",
         "@types/node": "catalog:",
+        "@vitejs/plugin-vue": "catalog:",
+        "@vue/test-utils": "^2.4.0",
         "happy-dom": "catalog:",
         "pinia": "catalog:",
         "vitest": "catalog:"

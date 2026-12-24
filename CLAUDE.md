@@ -7,13 +7,16 @@ The public overview is in README.md; this file records implementation boundaries
 
 - pnpm 9.15.4 and Node 20.19.x (or >= 22.12.0) are required by Vite 8. Run `pnpm install` after editing a
   package manifest or the workspace catalog.
-- `pnpm dev` starts the Nitro mock API and demo app. The mock API listens on
-  127.0.0.1:4174; the demo normally uses port 5174.
+- `pnpm dev` selects an app from `apps/*` interactively and asks whether to include
+  the Nitro mock API. `pnpm dev <app>` starts only that app; add `--mock` when needed.
+  `pnpm dev:demo` starts the demo with mock API (127.0.0.1:4174; demo port 5174).
+  `pnpm dev:all` starts all apps, excluding internal tool watchers. These commands
+  retain Turbo's dependency builds. `pnpm dev --list` lists runnable apps.
 - `pnpm --filter playwright exec vue-tsc --noEmit` typechecks the demo and the
   source-consumed framework packages.
-- `pnpm --filter @airovo/<package> test` runs a package's Vitest suite.
+- `pnpm --filter @healseek/<package> test` runs a package's Vitest suite.
 - `pnpm lint` runs package lint tasks; `pnpm build` runs the dependency-ordered
-  build. Rebuild `@airovo/vite-config` after changing its source because apps
+  build. Rebuild `@healseek/vite-config` after changing its source because apps
   consume its dist output.
 - `pnpm create:app <name>` builds the local CLI and scaffolds an app.
 
@@ -49,7 +52,7 @@ import './locales'
 
 import App from './App.vue'
 import preferences from './preferences'
-import { createApp } from '@airovo/app'
+import { createApp } from '@healseek/app'
 
 const { mount } = await createApp({ root: App, preferences })
 mount('#app')
