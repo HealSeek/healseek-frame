@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./controls": "./src/controls/index.ts",
     "./data-panel": "./src/data-panel/index.ts",
+    "./tabs": "./src/tabs/index.ts",
     "./data-table": "./src/data-table/index.ts",
     "./empty-state": "./src/empty-state/index.ts",
     "./filter-bar": "./src/filter-bar/index.ts",

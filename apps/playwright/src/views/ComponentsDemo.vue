@@ -8,6 +8,10 @@ import {
   TruncatedText,
   DataTableBulkActions,
   DataTablePage,
+  FrameworkTabs,
+  FrameworkTabsContent,
+  FrameworkTabsList,
+  FrameworkTabsTrigger,
   DataTableRowActions,
   StaticRowActions,
   ChartCard,
@@ -204,11 +208,20 @@ const props = withDefaults(
   { category: "all" },
 );
 
-function showCategory(
-  category: Exclude<NonNullable<typeof props.category>, "all">,
-): boolean {
-  return props.category === "all" || props.category === category;
-}
+const demoSections = [
+  { value: "basic", label: "基础控件" },
+  { value: "forms", label: "表单与选择" },
+  { value: "data", label: "数据展示" },
+  { value: "feedback", label: "反馈与交互" },
+  { value: "layout", label: "页面布局" },
+  { value: "business", label: "业务扩展" },
+  { value: "media", label: "媒体与实时数据" },
+] as const;
+
+// Dedicated sidebar routes retain their original groups, including the data examples.
+const visibleSections = computed(() => props.category === "all"
+  ? demoSections
+  : demoSections.filter(section => section.value === props.category));
 
 const categoryTitle = computed(() => {
   const titles: Record<NonNullable<typeof props.category>, string> = {
@@ -746,15 +759,21 @@ function sseItemData(item: unknown): unknown {
     >
     <template #title>{{ categoryTitle }}</template>
     <template #description>{{ categoryDescription }}</template>
-    <div class="space-y-8">
-      <section v-if="showCategory('media')" class="space-y-4">
+    <component :is="props.category === 'all' ? FrameworkTabs : 'div'" :default-value="props.category === 'all' ? 'basic' : undefined" class="min-w-0">
+      <FrameworkTabsList v-if="props.category === 'all'" aria-label="组件分类" class="max-w-full flex-wrap !h-auto justify-start">
+        <FrameworkTabsTrigger v-for="item in demoSections" :key="item.value" :value="item.value">
+          {{ item.label }}
+        </FrameworkTabsTrigger>
+      </FrameworkTabsList>
+      <component :is="props.category === 'all' ? FrameworkTabsContent : 'div'" v-for="section in visibleSections" :key="section.value" :value="section.value" class="min-w-0 space-y-8">
+      <section v-if="section.value === 'media'" class="space-y-4">
         <h2 class="text-lg font-semibold">ImageUpload 图片上传</h2>
         <p class="text-sm text-muted-foreground">
           上传、拖放、预览与表单集成；上传接口由应用传入。
         </p>
         <ImageUploadExample />
       </section>
-      <section v-if="showCategory('media')" class="space-y-4">
+      <section v-if="section.value === 'media'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">IconPicker 图标选择器</h2>
           <p class="text-sm text-muted-foreground">
@@ -765,7 +784,7 @@ function sseItemData(item: unknown): unknown {
         <IconPickerExample />
       </section>
 
-      <section v-if="showCategory('media')" class="space-y-4">
+      <section v-if="section.value === 'media'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">VideoPlayer 视频播放器</h2>
           <p class="text-sm text-muted-foreground">
@@ -782,7 +801,7 @@ function sseItemData(item: unknown): unknown {
         <HlsWorkbenchExample />
       </section>
 
-      <section v-if="showCategory('basic')" class="space-y-4">
+      <section v-if="section.value === 'basic'" class="space-y-4">
         <h2 class="text-lg font-semibold">Progress primitive</h2>
         <div class="rounded-lg border bg-card p-4">
           <Progress :model-value="64" aria-label="演示进度" />
@@ -1015,7 +1034,7 @@ function sseItemData(item: unknown): unknown {
         </AspectRatio>
       </section>
 
-      <section v-if="showCategory('forms')" class="space-y-4">
+      <section v-if="section.value === 'forms'" class="space-y-4">
         <h2 class="text-lg font-semibold">FrameworkCalendar</h2>
         <p class="text-sm text-muted-foreground">
           统一 new-api calendar surface、outside days、日期 cell 状态和 heading
@@ -1024,7 +1043,7 @@ function sseItemData(item: unknown): unknown {
         <FrameworkCalendar class="w-fit rounded-lg border" />
       </section>
 
-      <section v-if="showCategory('forms')" class="space-y-4">
+      <section v-if="section.value === 'forms'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">ColorPicker 颜色选择器</h2>
           <p class="text-sm text-muted-foreground">
@@ -1034,7 +1053,7 @@ function sseItemData(item: unknown): unknown {
         <ColorPickerExample />
       </section>
 
-      <section v-if="showCategory('feedback')" class="space-y-4">
+      <section v-if="section.value === 'feedback'" class="space-y-4">
         <h2 class="text-lg font-semibold">Tooltip / Popover 框架组合</h2>
         <p class="text-sm text-muted-foreground">
           复用 Reka primitive，统一 new-api surface、尺寸、箭头、focus 和
@@ -1075,7 +1094,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('feedback')" class="space-y-4">
+      <section v-if="section.value === 'feedback'" class="space-y-4">
         <h2 class="text-lg font-semibold">CommandMenu 框架组合</h2>
         <p class="text-sm text-muted-foreground">
           业务只提供分组和命令数据；new-api 风格 Dialog
@@ -1101,7 +1120,7 @@ function sseItemData(item: unknown): unknown {
         />
       </section>
 
-      <section v-if="showCategory('layout')" class="space-y-4">
+      <section v-if="section.value === 'layout'" class="space-y-4">
         <h2 class="text-lg font-semibold">New API 风格页面骨架</h2>
         <SectionPage
           class="min-h-96 rounded-lg border"
@@ -1172,7 +1191,7 @@ function sseItemData(item: unknown): unknown {
         </SectionPage>
       </section>
 
-      <section v-if="showCategory('basic')" class="space-y-4">
+      <section v-if="section.value === 'layout'" class="space-y-4">
         <h2 class="text-lg font-semibold">Tabs primitive</h2>
         <Tabs default-value="overview" class="rounded-lg border bg-card p-4">
           <TabsList>
@@ -1189,7 +1208,7 @@ function sseItemData(item: unknown): unknown {
         </Tabs>
       </section>
 
-      <section v-if="showCategory('feedback')" class="space-y-4">
+      <section v-if="section.value === 'feedback'" class="space-y-4">
         <h2 class="text-lg font-semibold">
           ErrorState / LoadingState 状态组件
         </h2>
@@ -1358,7 +1377,7 @@ function sseItemData(item: unknown): unknown {
         </Carousel>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="section.value === 'business' || props.category === 'data'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">app-ui 业务扩展示例</h2>
           <p class="text-sm text-muted-foreground">
@@ -1398,7 +1417,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('feedback')" class="space-y-4">
+      <section v-if="section.value === 'feedback'" class="space-y-4">
         <h2 class="text-lg font-semibold">Dialog、Modal 与日期组件</h2>
         <div class="grid gap-4 lg:grid-cols-2">
           <div class="flex flex-col gap-3 rounded-lg border bg-card p-4">
@@ -1627,7 +1646,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('forms')" class="space-y-4">
+      <section v-if="section.value === 'forms'" class="space-y-4">
         <h2 class="text-lg font-semibold">弹层选择器与日期选择</h2>
         <div class="grid gap-4 lg:grid-cols-2">
           <OverlaySelectExample />
@@ -1635,7 +1654,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('forms')" class="space-y-4">
+      <section v-if="section.value === 'forms'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">Select 下拉选择</h2>
           <p class="text-sm text-muted-foreground">
@@ -1763,7 +1782,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="section.value === 'data'" class="space-y-4">
         <h2 class="text-lg font-semibold">StatCard 数据统计</h2>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
@@ -1806,7 +1825,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="section.value === 'data'" class="space-y-4">
         <h2 class="text-lg font-semibold">UserCard 用户卡片</h2>
         <div class="grid gap-4 sm:grid-cols-2">
           <UserCard
@@ -1850,7 +1869,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="section.value === 'data'" class="space-y-4">
         <h2 class="text-lg font-semibold">DataTable 框架表格</h2>
         <p class="text-xs text-muted-foreground">
           点击可排序列头可打开 new-api 风格的升序、降序和隐藏列菜单。
@@ -1883,7 +1902,7 @@ function sseItemData(item: unknown): unknown {
         </DataPanel>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="section.value === 'data'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">ChartCard 图表组合</h2>
           <p class="text-sm text-muted-foreground">
@@ -1933,7 +1952,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="section.value === 'data'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">DataTable 服务端查询演示</h2>
           <p class="text-sm text-muted-foreground">
@@ -2132,7 +2151,7 @@ function sseItemData(item: unknown): unknown {
         </DataPanel>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="section.value === 'data'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">DataTableQueryPage 查询表单联动</h2>
           <p class="text-sm text-muted-foreground">
@@ -2209,7 +2228,7 @@ function sseItemData(item: unknown): unknown {
         </DataPanel>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="section.value === 'data'" class="space-y-4">
         <h2 class="text-lg font-semibold">StatusBadge 状态徽章</h2>
         <div class="flex flex-wrap gap-2">
           <StatusBadge status="success" />
@@ -2269,7 +2288,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('data')" class="space-y-4">
+      <section v-if="(props.category === 'all' && section.value === 'media') || props.category === 'data'" class="space-y-4">
         <div>
           <h2 class="text-lg font-semibold">SSE 实时日志</h2>
           <p class="text-sm text-muted-foreground">
@@ -2325,7 +2344,7 @@ function sseItemData(item: unknown): unknown {
         </DataPanel>
       </section>
 
-      <section v-if="showCategory('feedback')" class="space-y-4">
+      <section v-if="section.value === 'feedback'" class="space-y-4">
         <h2 class="text-lg font-semibold">EmptyState 空状态</h2>
         <div class="grid gap-4 lg:grid-cols-2">
           <div data-testid="empty-state-default" class="bg-card">
@@ -2355,7 +2374,7 @@ function sseItemData(item: unknown): unknown {
         </div>
       </section>
 
-      <section v-if="showCategory('feedback')" class="space-y-4">
+      <section v-if="section.value === 'feedback'" class="space-y-4">
         <h2 class="text-lg font-semibold">ResultPage 结果页</h2>
         <div class="grid gap-4 lg:grid-cols-2">
           <Button variant="outline" @click="showResult = !showResult">
@@ -2373,6 +2392,7 @@ function sseItemData(item: unknown): unknown {
           />
         </div>
       </section>
-    </div>
+      </component>
+    </component>
   </PageContainer>
 </template>
