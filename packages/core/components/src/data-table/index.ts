@@ -41,6 +41,7 @@ export type {
     DataTableFilterGroup,
     DataTableFilterOption,
     DataTableFilterValue,
+    DataTableToolbarProps,
     DataTableQuery,
     DataTableResult,
     DataTableRowAction,

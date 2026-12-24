@@ -1,19 +1,19 @@
 import { createApp as createVueApp, watch, type Component } from 'vue'
 import {
     type AppRouterRegistration,
-} from '@airovo/router'
-import { createAppRouter, getAppRouterRegistration, setActiveAppRouter, type FrameworkRouterOptions } from '@airovo/router/internal'
-import { createLayoutsI18n, loadLocalesMapFromDir } from '@airovo/layouts'
-import { useAuthStore, useI18nStore } from '@airovo/stores'
-import { piniaPersist } from '@airovo/stores/persist'
+} from '@healseek/router'
+import { createAppRouter, getAppRouterRegistration, setActiveAppRouter, type FrameworkRouterOptions } from '@healseek/router/internal'
+import { createLayoutsI18n, loadLocalesMapFromDir } from '@healseek/layouts'
+import { setAuthStorageNamespace, useAuthStore, useI18nStore } from '@healseek/stores'
+import { piniaPersist } from '@healseek/stores/persist'
 import { createPinia, setActivePinia } from 'pinia'
-import type { Locale } from '@airovo/stores/i18n'
-import { resolvePreferences, type DeepPartial, type Preferences } from '@airovo/config/preferences'
-import { usePreferencesStore } from '@airovo/stores/preferences'
-import { getRequestRegistration, getSessionRestore, installRequest, setRequestClient } from '@airovo/request/internal'
-import { installPermission, usePermissionStore } from '@airovo/permission'
-import { installTabs } from '@airovo/tabs'
-import { registerLocalIcons } from '@airovo/shared/icons'
+import type { Locale } from '@healseek/stores/i18n'
+import { resolvePreferences, type DeepPartial, type Preferences } from '@healseek/config/preferences'
+import { usePreferencesStore } from '@healseek/stores/preferences'
+import { getRequestRegistration, getSessionRestore, installRequest, setRequestClient } from '@healseek/request/internal'
+import { installPermission, usePermissionStore } from '@healseek/permission'
+import { installTabs } from '@healseek/tabs'
+import { registerLocalIcons } from '@healseek/shared/icons'
 import { getAppLocaleRegistration } from './localeRegistry'
 import { APP_CONTEXT_KEY, type AppContext } from './context'
 
@@ -78,6 +78,7 @@ export async function createApp(options: FrameworkAppOptions): Promise<Framework
     activeRuntime = null
     registerLocalIcons()
     const defaults = resolvePreferences(options.preferences)
+    setAuthStorageNamespace(defaults.app.name)
     const routerRegistration = getAppRouterRegistration()
     const requestRegistration = getRequestRegistration()
     const localeRegistration = getAppLocaleRegistration()
@@ -209,7 +210,11 @@ export async function createApp(options: FrameworkAppOptions): Promise<Framework
             void router.router.replace('/403')
         }
     })
-    installTabs(app, { router: router.router, defaultTabPath: preferences.app.homePath })
+    installTabs(app, {
+        router: router.router,
+        defaultTabPath: preferences.app.homePath,
+        storageKey: `framework-tabs:${preferences.app.name}`,
+    })
     for (const guard of routerRegistration?.beforeEach ?? []) {
         router.router.beforeEach(guard as Parameters<typeof router.router.beforeEach>[0])
     }
