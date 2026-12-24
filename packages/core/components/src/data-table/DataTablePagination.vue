@@ -163,7 +163,7 @@ function setPageSize(value: number): void {
   <div
     v-else
     class="@container/pagination flex min-w-0 items-center justify-end overflow-clip"
-    style="overflow-clip-margin: 1px"
+    style="overflow-clip-margin: 3px"
   >
     <div class="flex min-w-0 shrink-0 items-center gap-2 @xl/pagination:gap-3">
       <div
@@ -266,6 +266,7 @@ function setPageSize(value: number): void {
                   : 'h-8 min-w-8 px-2 tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground'
               "
               :aria-label="pageLabel(item)"
+              :aria-current="item === page ? 'page' : undefined"
               @click="setPage(item)"
               >{{ item }}</Button
             >

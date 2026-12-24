@@ -59,6 +59,8 @@ describe("DataTablePagination", () => {
     });
 
     expect(wrapper.text()).toContain("共21");
+    expect(wrapper.findAll('[aria-current="page"]')).toHaveLength(1);
+    expect(wrapper.get('[aria-current="page"]').text()).toBe("2");
     expect(wrapper.get('[aria-label="首页"]').exists()).toBe(true);
     expect(
       wrapper.get('button[aria-label="前往第 2 页"]').attributes("data-variant"),

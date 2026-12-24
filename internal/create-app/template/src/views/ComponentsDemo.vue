@@ -1408,7 +1408,7 @@ const demoSections = [
                                 :selected-keys="tableState.selectedKeys"
                                 :selection-scope="tableState.selectionScope"
                                 selectable
-                                pagination
+                                :pagination="tableState.pagination"
                                 manual-sort
                                 :sort="tableState.sort"
                                 :page="tableState.page"

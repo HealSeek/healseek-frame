@@ -2037,7 +2037,7 @@ function sseItemData(item: unknown): unknown {
                 v-model:column-pinning="serverTableColumnPinning"
                 column-pinning-storage-key="playwright-channel-table-pinning"
                 selectable
-                pagination
+                :pagination="tableState.pagination"
                 manual-sort
                 :sort="tableState.sort"
                 :page="tableState.page"
@@ -2203,7 +2203,7 @@ function sseItemData(item: unknown): unknown {
                 :selected-keys="tableState.selectedKeys"
                 :selection-scope="tableState.selectionScope"
                 selectable
-                pagination
+                :pagination="tableState.pagination"
                 manual-sort
                 :sort="tableState.sort"
                 :page="tableState.page"
