@@ -371,7 +371,7 @@ function optionCount(option: FacetedFilterOption): number | undefined {
   display: none;
 }
 
-.faceted-filter-content [data-slot="command-item"][data-highlighted] {
+.faceted-filter-content [data-slot="command-item"]:is([data-highlighted], [aria-selected="true"], [data-selected="true"]) {
   background-color: var(--muted);
   color: var(--foreground);
 }

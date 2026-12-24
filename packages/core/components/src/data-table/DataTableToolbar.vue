@@ -420,6 +420,19 @@ function endComposition(): void {
             "
           />
           <Button
+            v-if="props.showRefresh"
+            type="button"
+            variant="ghost"
+            size="icon"
+            :class="'size-8 text-muted-foreground'"
+            :disabled="props.loading"
+            :aria-label="refreshText"
+            @click="emit('refresh')"
+            ><Icon
+              icon="lucide:refresh-cw"
+              :class="['size-4', props.loading && 'animate-spin']" /></Button
+          ><slot name="actions" />
+          <Button
             v-if="hasExpandable"
             type="button"
             variant="ghost"
@@ -439,19 +452,6 @@ function endComposition(): void {
                 expanded && 'rotate-180',
               ]"
           /></Button>
-          <Button
-            v-if="props.showRefresh"
-            type="button"
-            variant="ghost"
-            size="icon"
-            :class="'size-8 text-muted-foreground'"
-            :disabled="props.loading"
-            :aria-label="refreshText"
-            @click="emit('refresh')"
-            ><Icon
-              icon="lucide:refresh-cw"
-              :class="['size-4', props.loading && 'animate-spin']" /></Button
-          ><slot name="actions" />
         </div>
       </div>
     </template>

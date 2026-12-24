@@ -62,6 +62,17 @@ describe('DataTableToolbar', () => {
     expect(withRefresh.emitted('refresh')).toHaveLength(1)
   })
 
+  it('keeps expand after refresh and caller actions in the single row layout', () => {
+    const wrapper = mount(DataTableToolbar, {
+      global,
+      props: { showRefresh: true },
+      slots: { expandable: 'more', actions: '<button>New</button>' },
+    })
+    const buttons = wrapper.findAll('button')
+    expect(buttons.at(-2)?.text()).toBe('New')
+    expect(buttons.at(-1)?.text()).toBe('展开')
+  })
+
   it('supports explicit search mode, reset and custom slots', async () => {
     const onSearch = vi.fn()
     const wrapper = mount(DataTableToolbar, {
