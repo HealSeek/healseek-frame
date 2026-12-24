@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { SidebarInset, SidebarProvider } from '@airovo/uikit-shadcnui'
-import { usePreferencesStore } from '@airovo/stores/preferences'
+import { SidebarInset, SidebarProvider } from '@healseek/uikit-shadcnui'
+import { usePreferencesStore } from '@healseek/stores/preferences'
 import BasicHeader from '../header/header.vue'
 import BasicSidebar from '../sidebar/sidebar.vue'
 import type { SidebarMenuItemType } from '../sidebar/types'
@@ -77,7 +77,7 @@ useTabScroll(contentScroll)
                     <main class="flex min-h-0 flex-1 flex-col overflow-hidden">
                         <slot v-if="props.showTabs" name="tabs" />
                         <div ref="contentScroll" data-slot="layout-content-scroll" class="hover-scrollbar min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
-                            <div :class="contentClass">
+                            <div :class="[contentClass, 'h-full min-h-0']">
                                 <slot name="content"><slot name="main"><slot /></slot></slot>
                             </div>
                         </div>

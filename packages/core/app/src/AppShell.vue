@@ -2,12 +2,12 @@
 import { computed, ref } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { FrameworkToaster } from '@airovo/components'
-import { BasicLayoutHost, BasicLoadingBar } from '@airovo/layouts'
-import { BasicTabBar } from '@airovo/tabs'
-import { useAuthStore } from '@airovo/stores/auth'
-import { usePreferencesStore } from '@airovo/stores/preferences'
-import { useTabStore } from '@airovo/stores/tabs'
+import { FrameworkToaster } from '@healseek/components'
+import { BasicLayoutHost, BasicLoadingBar } from '@healseek/layouts'
+import { BasicTabBar } from '@healseek/tabs'
+import { useAuthStore } from '@healseek/stores/auth'
+import { usePreferencesStore } from '@healseek/stores/preferences'
+import { useTabStore } from '@healseek/stores/tabs'
 import {
     Button,
     Dialog,
@@ -17,10 +17,12 @@ import {
     DialogHeader,
     DialogTitle,
     Input,
-} from '@airovo/uikit-shadcnui'
+} from '@healseek/uikit-shadcnui'
 import { useAppContext } from './context'
+import AppUpdateDialog from './AppUpdateDialog.vue'
+import { useTabViewCache } from './useTabViewCache'
 import type { AppShellAuthHandlers } from './AppShell.types'
-import type { SidebarView } from '@airovo/layouts'
+import type { SidebarView } from '@healseek/layouts'
 
 defineOptions({ name: 'AppShell' })
 
@@ -34,7 +36,7 @@ const preferences = usePreferencesStore()
 const tabStore = useTabStore()
 const { t } = useI18n()
 
-const cachedTabNames = computed(() => tabStore.cachedComponentNames)
+const { cachedViewNames, viewFor } = useTabViewCache(tabStore, route)
 /**
  * Keep route changes subtle and consistent with the shell.  The preference
  * manager adds `no-anim` to the document root when animations are disabled;
@@ -55,6 +57,15 @@ const showSessionExpiredModal = computed(() => Boolean(
     && preferences.preferences.auth?.loginExpiredMode !== 'page'
     && authStore.sessionExpired
     && route.path !== '/login',
+))
+const updateInterval = computed(() => {
+    const { enableCheckUpdates, checkUpdatesInterval } = preferences.preferences.app
+    if (!import.meta.env.PROD || !enableCheckUpdates || !checkUpdatesInterval) return 0
+    return Number.isFinite(checkUpdatesInterval) && checkUpdatesInterval > 0 ? checkUpdatesInterval : 0
+})
+// 登录期间只暂缓展示，保留页面最初加载时建立的版本基准。
+const canShowUpdate = computed(() => route.path !== '/login' && (
+    preferences.preferences.auth?.enabled === false || (authStore.isLoggedIn && !authStore.sessionExpired)
 ))
 const reauthForm = ref({ username: '', password: '' })
 const reauthLoading = ref(false)
@@ -126,8 +137,10 @@ async function logout() {
             <slot name="content">
                 <RouterView v-slot="{ Component, route: viewRoute }">
                     <Transition :name="routeTransitionName" mode="out-in">
-                        <KeepAlive :include="cachedTabNames">
-                            <component :is="Component" :key="viewKey(viewRoute)" />
+                        <KeepAlive :include="cachedViewNames">
+                            <component :is="viewFor(viewRoute).component" :key="viewFor(viewRoute).name">
+                                <component :is="Component" />
+                            </component>
                         </KeepAlive>
                     </Transition>
                 </RouterView>
@@ -141,6 +154,12 @@ async function logout() {
         </Transition>
     </RouterView>
 
+    <AppUpdateDialog
+        v-if="updateInterval"
+        :key="updateInterval"
+        :interval-minutes="updateInterval"
+        :can-show="canShowUpdate"
+    />
     <Dialog :open="showSessionExpiredModal">
         <DialogContent :show-close-button="false" @pointer-down-outside="preventDialogDismiss" @escape-key-down="preventDialogDismiss">
             <DialogHeader>

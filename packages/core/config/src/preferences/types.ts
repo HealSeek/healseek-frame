@@ -1,4 +1,4 @@
-import type { MenusMod } from '@airovo/router'
+import type { MenusMod } from '@healseek/router'
 
 export type { MenusMod }
 export type ThemeMode = 'light' | 'dark' | 'system'
@@ -20,6 +20,10 @@ export interface AppPreferences {
     menusMod: MenusMod
     /** Optional logo URL for the site title block. */
     logo?: string
+    /** Whether the application checks for a deployed frontend update. */
+    enableCheckUpdates?: boolean
+    /** Update check interval in minutes. Values <= 0 disable scheduled checks. */
+    checkUpdatesInterval?: number
 }
 
 export type GrayColor = 'zinc' | 'slate' | 'gray' | 'neutral' | 'stone'
