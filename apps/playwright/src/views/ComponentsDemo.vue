@@ -10,7 +10,6 @@ import {
   DataTablePage,
   DataTableRowActions,
   StaticRowActions,
-  DataTableToolbar,
   ChartCard,
   useDataTable,
   DatePicker,
@@ -1949,6 +1948,21 @@ function sseItemData(item: unknown): unknown {
           <DataTablePage
             mobile-cards
             enable-view-mode-toggle
+            v-model:column-visibility="serverTableColumnVisibility"
+            :toolbar-props="{
+              modelValue: serverTableSearch,
+              columnVisibilityStorageKey: 'playwright-channel-table-columns',
+              filters: serverTableFilters,
+              filterValues: serverTableFilterValues,
+              loading: serverTable.loading.value,
+              collapsibleOnMobile: true,
+              showRefresh: true,
+              searchPlaceholder: '搜索渠道名称或类型',
+            }"
+            @update:toolbar-model-value="serverTableSearch = $event; applyServerTableSearch()"
+            @update:toolbar-filter-values="updateServerTableFilters"
+            @toolbar-refresh="serverTable.reload"
+            @toolbar-reset="applyServerTableSearch"
             view-mode-storage-key="playwright-channel-table-view-mode"
             :rows="serverTable.rows.value"
             :columns="serverTableColumns"
@@ -1969,36 +1983,18 @@ function sseItemData(item: unknown): unknown {
             @update:sort="serverTable.setSort"
             @retry="serverTable.retry"
           >
-            <template #toolbar>
-              <DataTableToolbar
-                v-model="serverTableSearch"
-                :columns="serverTableColumns"
-                :column-visibility="serverTableColumnVisibility"
-                column-visibility-storage-key="playwright-channel-table-columns"
-                :filters="serverTableFilters"
-                :filter-values="serverTableFilterValues"
-                :loading="serverTable.loading.value"
-                collapsible-on-mobile
-                search-placeholder="搜索渠道名称或类型"
-                @update:filter-values="updateServerTableFilters"
-                @refresh="serverTable.reload"
-                @reset="applyServerTableSearch"
-                @update:column-visibility="serverTableColumnVisibility = $event"
+            <template #toolbar-expandable>
+              <span class="text-xs text-muted-foreground"
+                >可展开筛选区：支持在移动端折叠，动作区保持可用。</span
               >
-                <template #expandable>
-                  <span class="text-xs text-muted-foreground"
-                    >可展开筛选区：支持在移动端折叠，动作区保持可用。</span
-                  >
-                </template>
-                <template #actions>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    @click="simulateServerTableError"
-                    >模拟错误</Button
-                  >
-                </template>
-              </DataTableToolbar>
+            </template>
+            <template #toolbar-actions>
+              <Button
+                size="sm"
+                variant="outline"
+                @click="simulateServerTableError"
+                >模拟错误</Button
+              >
             </template>
             <template #table="tableState">
               <DataTable

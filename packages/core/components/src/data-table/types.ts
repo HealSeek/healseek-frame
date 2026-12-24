@@ -72,6 +72,30 @@ export interface DataTableFilterGroup {
 
 export type DataTableFilterValue = string | string[] | undefined
 
+/** Shared by the standalone toolbar and the page composition. */
+export interface DataTableToolbarProps {
+    modelValue?: string;
+    searchPlaceholder?: string;
+    searchDebounceMs?: number;
+    /** Hide text search when a remote list supports only faceted filters. */
+    showSearch?: boolean;
+    filters?: DataTableFilterGroup[];
+    filterValues?: Record<string, DataTableFilterValue>;
+    loading?: boolean;
+    columns?: DataTableColumn[];
+    columnVisibility?: DataTableColumnVisibility;
+    columnVisibilityStorageKey?: string;
+    showReset?: boolean;
+    showRefresh?: boolean;
+    collapsibleOnMobile?: boolean;
+    hasAdditionalFilters?: boolean;
+    onSearch?: () => void | Promise<void>;
+    searchLoading?: boolean;
+    hideViewOptions?: boolean;
+    hasExpandedActiveFilters?: boolean;
+    class?: string;
+}
+
 export interface DataTableRowAction<T extends DataTableRow = DataTableRow> {
     key: string
     label: string

@@ -13,9 +13,8 @@ import { Icon } from "@healseek/shared/icons";
 
 import FacetedFilter from "../faceted-filter/FacetedFilter.vue";
 import type {
-  DataTableColumn,
+  DataTableToolbarProps,
   DataTableColumnVisibility,
-  DataTableFilterGroup,
   DataTableFilterValue,
 } from "./types";
 import DataTableViewOptions from "./DataTableViewOptions.vue";
@@ -25,28 +24,7 @@ import { NEW_API_INPUT_CLASS } from "./new-api-compat";
 defineOptions({ name: "DataTableToolbar" });
 
 const props = withDefaults(
-  defineProps<{
-    modelValue?: string;
-    searchPlaceholder?: string;
-    searchDebounceMs?: number;
-    /** Hide text search when a remote list supports only faceted filters. */
-    showSearch?: boolean;
-    filters?: DataTableFilterGroup[];
-    filterValues?: Record<string, DataTableFilterValue>;
-    loading?: boolean;
-    columns?: DataTableColumn[];
-    columnVisibility?: DataTableColumnVisibility;
-    columnVisibilityStorageKey?: string;
-    showReset?: boolean;
-    showRefresh?: boolean;
-    collapsibleOnMobile?: boolean;
-    hasAdditionalFilters?: boolean;
-    onSearch?: () => void | Promise<void>;
-    searchLoading?: boolean;
-    hideViewOptions?: boolean;
-    hasExpandedActiveFilters?: boolean;
-    class?: string;
-  }>(),
+  defineProps<DataTableToolbarProps>(),
   {
     // Match new-api's default filter-as-you-type behavior.  Query pages that
     // fetch remote data may opt into a debounce explicitly.

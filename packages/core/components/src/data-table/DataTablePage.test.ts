@@ -3,6 +3,7 @@ import { h, nextTick } from "vue";
 import { createI18n } from "vue-i18n";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import DataTable from "./DataTable.vue";
+import DataTableToolbar from "./DataTableToolbar.vue";
 import DataTablePage from "./DataTablePage.vue";
 import DataTablePagination from "./DataTablePagination.vue";
 import SectionPage from "../section-page/SectionPage.vue";
@@ -47,6 +48,27 @@ afterEach(() => {
 });
 
 describe("DataTablePage view mode", () => {
+  it("composes the toolbar without suppressing fallback slots", async () => {
+    const wrapper = mount(DataTablePage, {
+      props: { toolbarProps: { showRefresh: true }, cardColumns: [{ key: "name", title: "Name" }] },
+      slots: { "toolbar-actions": "<button data-action>New</button>" },
+      global,
+    });
+    const toolbar = wrapper.getComponent(DataTableToolbar);
+    expect(toolbar.get("input").exists()).toBe(true);
+    expect(toolbar.text()).not.toContain("展开");
+    expect(toolbar.get("[data-action]").text()).toBe("New");
+    expect(toolbar.props("columns")).toHaveLength(1);
+    toolbar.vm.$emit("update:modelValue", "Ada");
+    toolbar.vm.$emit("update:filterValues", { status: "active" });
+    toolbar.vm.$emit("refresh");
+    toolbar.vm.$emit("reset");
+    expect(wrapper.emitted("update:toolbarModelValue")).toEqual([["Ada"]]);
+    expect(wrapper.emitted("update:toolbarFilterValues")).toEqual([[{ status: "active" }]]);
+    expect(wrapper.emitted("toolbar-refresh")).toHaveLength(1);
+    expect(wrapper.emitted("toolbar-reset")).toHaveLength(1);
+  });
+
   it("switches the shared table/card slots and persists an uncontrolled mode", async () => {
     const wrapper = mount(DataTablePage, {
       global,

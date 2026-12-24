@@ -10,6 +10,7 @@ import {
   type Slot,
 } from "vue";
 import DataTableViewModeToggle from "./DataTableViewModeToggle.vue";
+import DataTableToolbar from "./DataTableToolbar.vue";
 import DataTable from "./DataTable.vue";
 import DataTableCardGrid from "./DataTableCardGrid.vue";
 import DataTableMobileCardList from "./DataTableMobileCardList.vue";
@@ -21,6 +22,8 @@ import type {
   DataTableColumn,
   DataTableColumnPinning,
   DataTableColumnVisibility,
+  DataTableToolbarProps,
+  DataTableFilterValue,
   DataTableRow,
   DataTableRowKey,
   DataTableSelectionScope,
@@ -33,6 +36,7 @@ defineOptions({ name: "DataTablePage" });
 const props = withDefaults(
   defineProps<{
     class?: string;
+    toolbarProps?: DataTableToolbarProps;
     mobileCards?: boolean;
     /** Opt out of the new-api mobile card layout on narrow viewports. */
     hideMobile?: boolean;
@@ -118,10 +122,16 @@ const emit = defineEmits<{
   (event: "update:columnVisibility", value: DataTableColumnVisibility): void;
   (event: "update:columnSizing", value: Record<string, number>): void;
   (event: "update:columnPinning", value: DataTableColumnPinning): void;
+  (event: "update:toolbarModelValue", value: string): void;
+  (event: "update:toolbarFilterValues", value: Record<string, DataTableFilterValue>): void;
+  (event: "toolbar-reset"): void;
+  (event: "toolbar-refresh"): void;
   (event: "retry"): void;
 }>();
 
 const slots = useSlots();
+
+
 const pageFooterTarget = inject(pageFooterTargetKey, null);
 const hasPageFooterTarget = computed(() => Boolean(pageFooterTarget?.value));
 const internalSelectedKeys = ref<DataTableRowKey[]>([]);
@@ -199,7 +209,7 @@ const resolvedCardRowKey = computed(
 );
 const hasAutoTable = computed(() => hasSharedSource.value && !slots.table);
 const hasToolbar = computed(() =>
-  Boolean(slots.toolbar || slots["view-toggle"] || props.enableViewModeToggle),
+  Boolean(props.toolbarProps || slots.toolbar || slots["view-toggle"] || props.enableViewModeToggle),
 );
 
 const internal = useDataTableViewMode({
@@ -423,6 +433,28 @@ function retry(): void {
           :set-view-mode="setViewMode"
         />
       </div>
+      <DataTableToolbar
+        v-else-if="props.toolbarProps"
+        class="min-w-0 flex-1"
+        v-bind="props.toolbarProps"
+        :columns="props.toolbarProps.columns ?? resolvedColumns"
+        :column-visibility="props.toolbarProps.columnVisibility ?? resolvedColumnVisibility"
+        :loading="props.toolbarProps.loading ?? resolvedLoading"
+        @update:model-value="emit('update:toolbarModelValue', $event)"
+        @update:filter-values="emit('update:toolbarFilterValues', $event)"
+        @update:column-visibility="updateColumnVisibility"
+        @refresh="emit('toolbar-refresh')"
+        @reset="emit('toolbar-reset')"
+      >
+        <!-- Forward only provided slots so the default search and layout still work. -->
+        <template v-if="$slots['toolbar-custom-search']" #custom-search><slot name="toolbar-custom-search" /></template>
+        <template v-if="$slots['toolbar-additional-search']" #additional-search><slot name="toolbar-additional-search" /></template>
+        <template v-if="$slots['toolbar-expandable']" #expandable><slot name="toolbar-expandable" /></template>
+        <template v-if="$slots['toolbar-left-actions']" #left-actions><slot name="toolbar-left-actions" /></template>
+        <template v-if="$slots['toolbar-pre-actions']" #pre-actions><slot name="toolbar-pre-actions" /></template>
+        <template v-if="$slots['toolbar-view-toggle']" #view-toggle><slot name="toolbar-view-toggle" /></template>
+        <template v-if="$slots['toolbar-actions']" #actions><slot name="toolbar-actions" /></template>
+      </DataTableToolbar>
       <slot
         name="view-toggle"
         :view-mode="resolvedViewMode"
@@ -437,7 +469,7 @@ function retry(): void {
         />
       </slot>
     </div>
-    <div class="shrink-0">
+    <div v-if="$slots['toolbar-bottom']" class="shrink-0">
       <slot name="toolbar-bottom" />
     </div>
     <div

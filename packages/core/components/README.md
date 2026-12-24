@@ -418,6 +418,19 @@ fallback below its content. A custom `#table` slot that binds the supplied table
 props also receives the page and page-size listeners; inline pagination updates
 the owning page without requiring additional event handlers.
 
+Pass `toolbarProps` to reuse the page columns, visibility and loading state.
+A full `toolbar` slot takes precedence. Individual `toolbar-*` slots extend the built-in toolbar.
+
+```vue
+<DataTablePage :rows="rows" :columns="columns"
+  :toolbar-props="{ modelValue: search, filters, filterValues, showRefresh: true }"
+  @update:toolbar-model-value="search = $event"
+  @update:toolbar-filter-values="filterValues = $event"
+  @toolbar-refresh="reload" @toolbar-reset="reset">
+  <template #toolbar-actions><button @click="create">New</button></template>
+</DataTablePage>
+```
+
 For channel-style administration pages, compose `DataTablePage` with
 `DataTableToolbar`, `DataTableViewOptions` and `DataTableRowActions`. The
 toolbar owns presentation of debounced search, faceted filters, refresh/reset
