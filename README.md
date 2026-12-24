@@ -1,3 +1,5 @@
+<img src="docs/assets/readme/healseek-logo.png" width="112" height="112" alt="HealSeek Frame 紫晶方首蛇 Logo" />
+
 # HealSeek Frame
 
 [![GitHub](https://img.shields.io/badge/GitHub-HealSeek%20Frame-181717?logo=github)](https://github.com/Airsado/airovo-frame)
