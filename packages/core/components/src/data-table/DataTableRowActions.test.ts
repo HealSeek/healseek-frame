@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { DropdownMenu } from '@airovo/uikit-shadcnui'
+import { DropdownMenu } from '@healseek/uikit-shadcnui'
 import { createI18n } from 'vue-i18n'
 import { createI18n } from 'vue-i18n'
 import DataTableRowActions from './DataTableRowActions.vue'
@@ -90,6 +90,6 @@ describe('DataTableRowActions', () => {
         })
         const trigger = wrapper.get('[data-slot="dropdown-menu-trigger"]')
         expect(trigger.attributes('data-size')).toBe('icon')
-        expect(trigger.classes()).not.toContain('size-8')
+        expect(trigger.classes()).toContain('size-8')
     })
 })

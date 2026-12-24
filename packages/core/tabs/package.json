@@ -1,34 +1,37 @@
 {
-    "name": "@airovo/tabs",
-    "version": "0.0.0",
-    "type": "module",
-    "main": "src/index.ts",
-    "exports": {
-        ".": "./src/index.ts",
-        "./BasicTabBar": "./src/components/BasicTabBar.vue"
-    },
-    "license": "MIT",
-    "scripts": {
-        "lint": "eslint \"**/*.ts\"",
-        "test": "vitest run --config vitest.config.ts"
-    },
-    "dependencies": {
-        "@airovo/layouts": "workspace:*",
-        "@airovo/router": "workspace:*",
-        "@airovo/shared": "workspace:*",
-        "@airovo/stores": "workspace:*",
-        "@airovo/uikit-shadcnui": "workspace:*",
-        "@iconify/vue": "catalog:",
-        "vue": "catalog:",
-        "vue-router": "catalog:"
-    },
-    "devDependencies": {
-        "@airovo/typescript-config": "workspace:*",
-        "@types/node": "catalog:",
-        "happy-dom": "catalog:",
-        "pinia": "catalog:",
-        "typescript": "catalog:",
-        "vite": "catalog:",
-        "vitest": "catalog:"
-    }
+  "name": "@healseek/tabs",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./BasicTabBar": "./src/components/BasicTabBar.vue"
+  },
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint \"**/*.ts\"",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@healseek/components": "workspace:*",
+    "@healseek/layouts": "workspace:*",
+    "@healseek/router": "workspace:*",
+    "@healseek/shared": "workspace:*",
+    "@healseek/stores": "workspace:*",
+    "@healseek/uikit-shadcnui": "workspace:*",
+    "@iconify/vue": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "^2.4.0",
+    "@healseek/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "happy-dom": "catalog:",
+    "pinia": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
 }

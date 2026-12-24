@@ -41,6 +41,7 @@ export type {
     DataTableFilterGroup,
     DataTableFilterOption,
     DataTableFilterValue,
+    DataTableToolbarProps,
     DataTableQuery,
     DataTableResult,
     DataTableRowAction,
@@ -49,5 +50,4 @@ export type {
     DataTablePinSide,
     DataTableSelectionScope,
     DataTableSort,
-    DataTableToolbarProps,
 } from './types'
