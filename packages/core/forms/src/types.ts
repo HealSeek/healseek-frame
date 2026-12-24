@@ -8,10 +8,26 @@ export type BuiltInFormComponent =
     | 'Number'
     | 'Email'
     | 'Select'
+    | 'TagInput'
+    | 'tag-input'
+    | 'MultiSelect'
+    | 'multi-select'
+    | 'ApiMultiSelect'
+    | 'api-multi-select'
     | 'DatePicker'
     | 'date'
     | 'DateTimePicker'
     | 'datetime'
+    | 'DateRangePicker'
+    | 'daterange'
+    | 'DateTimeRangePicker'
+    | 'datetimerange'
+    | 'IconPicker'
+    | 'icon-picker'
+    | 'ColorPicker'
+    | 'color-picker'
+    | 'ImageUpload'
+    | 'image-upload'
 
 export type FormComponent = Component | BuiltInFormComponent
 
@@ -30,6 +46,12 @@ export interface FormFieldSchema {
     fieldName: string
     label: string
     component: FormComponent
+    /** Custom pickers can validate a committed model update like built-in selectors. */
+    validateOnModelUpdate?: boolean
+    /** Optional heading before the first visible field of a contiguous section. */
+    section?: string
+    /** Additional classes applied to the field wrapper for responsive layouts. */
+    fieldClass?: string
     componentProps?: Record<string, unknown> | ((context: FormFieldContext) => Record<string, unknown>)
     description?: string
     rules?: ZodTypeAny | string
@@ -90,6 +112,8 @@ export interface FormRuntimeProps {
     /** Use the compact spacing contract required by inline query forms. */
     compact?: boolean
     wrapperClass?: string
+    /** Additional classes for the field group, such as a responsive grid. */
+    fieldGroupClass?: string
     handleSubmit?: FormSubmitHandler
 }
 
@@ -101,6 +125,7 @@ export interface FormApiLike {
     readonly isSubmitting: boolean
     readonly loading: boolean
     readonly disabled: boolean
+    readonly isDirty: boolean
     getValues(fields?: string[], shouldValidate?: boolean): Promise<Record<string, unknown>>
     getRawValues(): Promise<Record<string, unknown>>
     getValueSnapshot(): Promise<{ rawValues: Record<string, unknown>; values: Record<string, unknown> }>
@@ -113,7 +138,8 @@ export interface FormApiLike {
     setFieldValue(field: string, value: unknown): boolean
     /** Set or clear a renderer-owned custom component error. */
     setFieldError(field: string, message?: string): void
-    resetForm(): boolean
+    resetForm(values?: Record<string, unknown>): boolean
+    markPristine(): boolean
     resetFields(fields?: string[]): void
     validate(): Promise<{ valid: boolean; errors: Record<string, string> }>
     validateField(name: string): Promise<{ valid: boolean }>

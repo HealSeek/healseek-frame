@@ -1,5 +1,5 @@
-import { computed, onBeforeUnmount, ref, watch, type Component, type ComputedRef, type Ref } from 'vue'
-import type { DataTableRow, UseDataTableReturn } from '@airovo/components'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Component, type ComputedRef, type Ref } from 'vue'
+import type { DataTableRow, UseDataTableReturn } from '@healseek/components'
 import { useAForm, type UseFormOptions } from './useAForm'
 import type { FormApi } from './form-api'
 import type { FormFieldSchema } from './types'
@@ -145,7 +145,6 @@ export function useDataTableQueryForm<T extends DataTableRow = DataTableRow>(
     const draftValues = computed(() => api.values.value)
     const submitting = computed(() => api.loading || applying.value)
     let timer: ReturnType<typeof setTimeout> | undefined
-    let firstChange = true
 
     function cancelPendingChange(): void {
         if (timer) clearTimeout(timer)
@@ -166,14 +165,14 @@ export function useDataTableQueryForm<T extends DataTableRow = DataTableRow>(
     }
 
     if (options.submitOnChange) {
-        watch(api.values, () => {
-            if (firstChange) {
-                firstChange = false
-                return
-            }
-            cancelPendingChange()
-            timer = setTimeout(() => { void submit() }, Math.max(0, options.changeDebounceMs ?? 300))
-        }, { deep: true })
+        // Start after child fields register. The first edit may already be a real user change.
+        onMounted(() => {
+            watch(api.values, () => {
+                cancelPendingChange()
+                timer = setTimeout(() => { void submit() }, Math.max(0, options.changeDebounceMs ?? 300))
+            // Synchronous scheduling lets explicit submit/reset cancel the pending timer immediately.
+            }, { deep: true, flush: 'sync' })
+        })
     }
 
     onBeforeUnmount(cancelPendingChange)

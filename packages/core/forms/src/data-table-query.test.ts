@@ -45,6 +45,29 @@ describe('data table query form', () => {
         expect(wrapper.emitted('update:filters')).toEqual([[{ keyword: 'Ada' }]])
     })
 
+    it('applies the first edit and only submits once on reset', async () => {
+        const setFilters = vi.fn().mockResolvedValue(undefined)
+        const wrapper = mount(DataTableQueryForm, {
+            props: {
+                schema: [{ fieldName: 'keyword', label: '关键字', component: 'Input' }],
+                initialValues: { keyword: 'Ada' },
+                table: { setFilters },
+                submitOnChange: true,
+                changeDebounceMs: 20,
+            },
+        })
+        await flushPromises()
+        await new Promise(resolve => setTimeout(resolve, 60))
+        expect(setFilters).not.toHaveBeenCalled()
+        await wrapper.get('input').setValue('Lin')
+        await vi.waitFor(() => expect(setFilters).toHaveBeenCalledWith({ keyword: 'Lin' }))
+        await wrapper.vm.reset()
+        await new Promise(resolve => setTimeout(resolve, 60))
+        expect(setFilters).toHaveBeenCalledTimes(2)
+        expect(setFilters).toHaveBeenLastCalledWith({ keyword: 'Ada' })
+        wrapper.unmount()
+    })
+
     it('resets the draft and applies empty filters', async () => {
         const setFilters = vi.fn().mockResolvedValue(undefined)
         const wrapper = mount(DataTableQueryForm, {

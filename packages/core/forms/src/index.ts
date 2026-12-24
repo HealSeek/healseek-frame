@@ -25,6 +25,7 @@ export type {
     FormFieldContext,
     FormFieldDependencies,
     FormFieldSchema,
+    FormRuntimeProps,
     FormSubmitHandler,
 } from './types'
 export type {
